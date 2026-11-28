@@ -4,6 +4,12 @@ This project wraps the Hellfire Hollow game (one HTML file, art included) in a s
 
 What the app does: full screen, locked to landscape, screen stays awake, touch controls appear when you touch the screen, PlayStation/Xbox controllers work. The Back button or swipe pauses the game while you play and only leaves from the title screen, so an edge swipe next to the on-screen stick will not close it.
 
+## Added in v11
+
+- **Tutorial / practice room**: press `H` on the title screen (keyboard), the top face button (`Triangle` / `Y` / `X` on Switch) on a controller, or tap the TUTORIAL box on the touch screen. It is also the last item in the pause menu. You get a room with monsters that cannot hurt you and 15 short lessons. The prompts show the real button names for what you are using right now: the on-screen buttons glow on touch, PlayStation or Xbox or Switch button names on a controller, and key names on a keyboard. Skip a lesson with `N`, the left-stick click, or the SKIP button.
+- **Bullets and effects follow the hero's height.** Bullets leave the gun's real muzzle, and slams, rings, sparks and the Rift Cut wind-up now appear on the platform or pillar you are standing on instead of on the floor below.
+- **Safety net.** If something ever goes wrong inside the game loop, the game recovers by itself instead of freezing on a dark screen. The Android app also restarts its web view if Android closes it for memory, and the game pauses by itself when the app goes to the background.
+
 ## Controls added in v10
 
 - **Taunt**: `T` on the keyboard, `Select` (or the right-stick click) on a controller, or the yellow **TAUNT** button on the touch screen. It plays a showy pose and raises your style rank. Repeating it fast gives less each time, and you are not protected while you do it.

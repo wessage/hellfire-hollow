@@ -427,7 +427,7 @@ function drawJC(){if(sk.fired)return;const t=clamp(sk.t/.65,0,1),p=pj(P.x,P.y),R
   for(let i=0;i<10;i++){const a=i/10*6.283+sk.t*3;ctx.save();ctx.translate(Math.cos(a)*R,Math.sin(a)*R);ctx.rotate(a+Math.PI);ctx.fillStyle='rgba(185,228,255,'+(.3+t*.6)+')';ctx.beginPath();ctx.moveTo(0,-5);ctx.lineTo(80,0);ctx.lineTo(0,5);ctx.closePath();ctx.fill();ctx.restore()}});
  const g=ctx.createRadialGradient(p.x,p.y-50*p.s,4,p.x,p.y-50*p.s,115*p.s);g.addColorStop(0,'rgba(120,190,255,'+.55*t+')');g.addColorStop(1,'rgba(120,190,255,0)');ctx.fillStyle=g;ctx.fillRect(p.x-125*p.s,p.y-175*p.s,250*p.s,250*p.s)}
 function drawFX(){
- for(const q of rings){const k=1-q.t/q.m;wd(q.x,q.y,()=>{ctx.strokeStyle='rgba(170,215,255,'+(1-k)+')';ctx.lineWidth=6*(1-k)+1;ctx.beginPath();ctx.arc(0,0,40+k*(q.sc||330),0,7);ctx.stroke()})}
+ for(const q of rings){const k=1-q.t/q.m;wd(q.x,q.y,()=>{ctx.strokeStyle='rgba(170,215,255,'+(1-k)+')';ctx.lineWidth=6*(1-k)+1;ctx.beginPath();ctx.arc(0,0,40+k*(q.sc||330),0,7);ctx.stroke()},q.z||0)}
  ctx.save();ctx.lineCap='round';
  for(const q of cuts){const age=q.m-q.t-q.d;if(age<0)continue;const g=Math.min(1,age/.1),a=clamp(q.t/(q.m*.6),0,1),x2=q.x1+(q.x2-q.x1)*g,y2=q.y1+(q.y2-q.y1)*g;
   ctx.globalAlpha=a;ctx.shadowColor='#6fb7ff';ctx.shadowBlur=18;ctx.strokeStyle='#bfe3ff';ctx.lineWidth=q.w*(.4+.6*a);ctx.beginPath();ctx.moveTo(q.x1,q.y1);ctx.lineTo(x2,y2);ctx.stroke();
@@ -550,8 +550,8 @@ function render(){
    ctx.globalAlpha=a;ctx.strokeStyle='#bfe3ff';ctx.shadowColor='#6fb7ff';ctx.shadowBlur=14;ctx.lineWidth=2+3*a;ctx.beginPath();ctx.moveTo(p.x-dx,cy-dy);ctx.lineTo(p.x+dx,cy+dy);ctx.stroke()}
   ctx.globalAlpha=1;ctx.shadowBlur=0;
   drawFX();
-  for(const q of parts){const p=pj(q.x,q.y),z=q.s*p.s;ctx.globalAlpha=clamp(q.t/q.m,0,1);ctx.fillStyle=q.c;ctx.fillRect(p.x-z/2,p.y-34*p.s-z/2,z,z)}ctx.globalAlpha=1;
-  for(const q of fts){const p=pj(q.x,q.y);ctx.globalAlpha=clamp(q.t,0,1);T(q.txt,p.x,p.y-70*p.s,15,q.col);ctx.globalAlpha=1}
+  for(const q of parts){const p=pj(q.x,q.y),z=q.s*p.s;ctx.globalAlpha=clamp(q.t/q.m,0,1);ctx.fillStyle=q.c;ctx.fillRect(p.x-z/2,p.y-(34+(q.z||0))*p.s-z/2,z,z)}ctx.globalAlpha=1;
+  for(const q of fts){const p=pj(q.x,q.y);ctx.globalAlpha=clamp(q.t,0,1);T(q.txt,p.x,p.y-(70+(q.z||0))*p.s,15,q.col);ctx.globalAlpha=1}
  }
  ctx.restore();
  if(invT>0){ctx.globalCompositeOperation='difference';ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over'}
@@ -791,8 +791,8 @@ function drawView(g,vx,vw){
  for(const b of pbul){const q=pj(b.x,b.y);circ(q.x,q.y-34*q.s,4.5*q.s,'#ffe9a0');circ(q.x,q.y-34*q.s,2*q.s,'#fff')}
  for(const b of ebul){const q=pj(b.x,b.y);ctx.shadowColor='#6aa8ff';ctx.shadowBlur=14;circ(q.x,q.y-30*q.s,b.r*q.s,'#6aa8ff');ctx.shadowBlur=0;circ(q.x,q.y-30*q.s,3.5*q.s,'#e0f0ff')}
  drawFX();
- for(const q of parts){const p=pj(q.x,q.y),z=q.s*p.s;ctx.globalAlpha=clamp(q.t/q.m,0,1);ctx.fillStyle=q.c;ctx.fillRect(p.x-z/2,p.y-34*p.s-z/2,z,z)}ctx.globalAlpha=1;
- for(const q of fts){const p=pj(q.x,q.y);ctx.globalAlpha=clamp(q.t,0,1);T(q.txt,p.x,p.y-70*p.s,15,q.col);ctx.globalAlpha=1}
+ for(const q of parts){const p=pj(q.x,q.y),z=q.s*p.s;ctx.globalAlpha=clamp(q.t/q.m,0,1);ctx.fillStyle=q.c;ctx.fillRect(p.x-z/2,p.y-(34+(q.z||0))*p.s-z/2,z,z)}ctx.globalAlpha=1;
+ for(const q of fts){const p=pj(q.x,q.y);ctx.globalAlpha=clamp(q.t,0,1);T(q.txt,p.x,p.y-(70+(q.z||0))*p.s,15,q.col);ctx.globalAlpha=1}
  ctx.restore();
  ctx.save();ctx.beginPath();ctx.rect(vx,0,vw,H);ctx.clip();
  if(invT>0){ctx.globalCompositeOperation='difference';ctx.fillStyle='#fff';ctx.fillRect(vx,0,vw,H);ctx.globalCompositeOperation='source-over'}
@@ -1163,11 +1163,11 @@ function drawView(g,vx,vw){
  list.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
  lighting();
  for(const q of pls)if(!q.P.dead){use(q);if(sk&&sk.k==='jc')drawJC();drawSwing();drawLock(q)}
- for(const b of pbul){const q0=pj(b.x,b.y),q1=pj(b.x-b.vx*.035,b.y-b.vy*.035);ctx.lineCap='round';ctx.strokeStyle='rgba(255,220,120,.9)';ctx.lineWidth=3*q0.s;ctx.beginPath();ctx.moveTo(q0.x,q0.y-38*q0.s);ctx.lineTo(q1.x,q1.y-38*q1.s);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=1.2*q0.s;ctx.beginPath();ctx.moveTo(q0.x,q0.y-38*q0.s);ctx.lineTo(q1.x,q1.y-38*q1.s);ctx.stroke()}
+ for(const b of pbul){const q0=pj(b.x,b.y),q1=pj(b.x-b.vx*.035,b.y-b.vy*.035);ctx.lineCap='round';ctx.strokeStyle='rgba(255,220,120,.9)';ctx.lineWidth=3*q0.s;ctx.beginPath();ctx.moveTo(q0.x,q0.y-bzP(b)*q0.s);ctx.lineTo(q1.x,q1.y-bzP(b)*q1.s);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=1.2*q0.s;ctx.beginPath();ctx.moveTo(q0.x,q0.y-bzP(b)*q0.s);ctx.lineTo(q1.x,q1.y-bzP(b)*q1.s);ctx.stroke()}
  for(const b of ebul){const q=pj(b.x,b.y);ctx.shadowColor='#6aa8ff';ctx.shadowBlur=14;circ(q.x,q.y-30*q.s,b.r*q.s,'#6aa8ff');ctx.shadowBlur=0;circ(q.x,q.y-30*q.s,3.5*q.s,'#e0f0ff')}
  drawFX();
- for(const q of parts){const p=pj(q.x,q.y),z=q.s*p.s;ctx.globalAlpha=clamp(q.t/q.m,0,1);ctx.fillStyle=q.c;ctx.fillRect(p.x-z/2,p.y-34*p.s-z/2,z,z)}ctx.globalAlpha=1;
- for(const q of fts){const p=pj(q.x,q.y);ctx.globalAlpha=clamp(q.t,0,1);T(q.txt,p.x,p.y-70*p.s,15,q.col);ctx.globalAlpha=1}
+ for(const q of parts){const p=pj(q.x,q.y),z=q.s*p.s;ctx.globalAlpha=clamp(q.t/q.m,0,1);ctx.fillStyle=q.c;ctx.fillRect(p.x-z/2,p.y-(34+(q.z||0))*p.s-z/2,z,z)}ctx.globalAlpha=1;
+ for(const q of fts){const p=pj(q.x,q.y);ctx.globalAlpha=clamp(q.t,0,1);T(q.txt,p.x,p.y-(70+(q.z||0))*p.s,15,q.col);ctx.globalAlpha=1}
  ctx.restore();
  ctx.save();ctx.beginPath();ctx.rect(vx,0,vw,H);ctx.clip();
  if(invT>0){ctx.globalCompositeOperation='difference';ctx.fillStyle='#fff';ctx.fillRect(vx,0,vw,H);ctx.globalCompositeOperation='source-over'}
@@ -1200,7 +1200,7 @@ function render(){
   if(Math.floor(performance.now()/500)%2)T('Press Enter, Space or A to start',W/2,370,22,'#fff');
   T(PL.length>1?'PLAYER 2 IS READY':'For two players: press a button on a second controller',W/2,408,15,PL.length>1?'#ff9a4a':'#b09c9e')}
  if(state==='pause'){overlay(.72);gear(W/2-120,120,20,'#ffd0d8');T('SETTINGS',W/2+10,132,38,'#fff');
-  pauseItems().forEach((it,i)=>{const y=176+i*38;if(i===pI){ctx.fillStyle='rgba(255,90,120,.25)';ctx.fillRect(260,y-25,440,34)}T(it[0],290,y,20,i===pI?'#fff':'#c9b4bb','left');if(it[1])T(it[1],670,y,20,it[2]||'#ffd0d8','right')});
+  pauseItems().forEach((it,i)=>{const y=170+i*34;if(i===pI){ctx.fillStyle='rgba(255,90,120,.25)';ctx.fillRect(260,y-25,440,34)}T(it[0],290,y,20,i===pI?'#fff':'#c9b4bb','left');if(it[1])T(it[1],670,y,20,it[2]||'#ffd0d8','right')});
   T('Up or down to choose, left or right to change, Esc or Start to resume',W/2,476,14,'#b09c9e')}
  if(state==='over'){overlay(.75);T('YOU DIED',W/2,190,58,'#ff3b4f');
   T('Rooms '+wave+'   Score '+tot+'   Best '+best,W/2,242,22,'#fff');T('Kills '+PL.reduce((a,q)=>a+q.kills,0)+'   Mode '+DIF.n,W/2,274,18,DIF.c);
@@ -1459,11 +1459,11 @@ function drawView(g,vx,vw){
  list.sort((a,b)=>a.y-b.y).forEach(o=>o.f());drawHzAir();
  lighting();
  for(const q of pls)if(!q.P.dead){use(q);if(sk&&sk.k==='jc')drawJC();drawSwing();drawLock(q)}
- for(const b of pbul){const q0=pj(b.x,b.y),q1=pj(b.x-b.vx*.035,b.y-b.vy*.035);ctx.lineCap='round';ctx.strokeStyle='rgba(255,220,120,.9)';ctx.lineWidth=3*q0.s;ctx.beginPath();ctx.moveTo(q0.x,q0.y-38*q0.s);ctx.lineTo(q1.x,q1.y-38*q1.s);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=1.2*q0.s;ctx.beginPath();ctx.moveTo(q0.x,q0.y-38*q0.s);ctx.lineTo(q1.x,q1.y-38*q1.s);ctx.stroke()}
+ for(const b of pbul){const q0=pj(b.x,b.y),q1=pj(b.x-b.vx*.035,b.y-b.vy*.035);ctx.lineCap='round';ctx.strokeStyle='rgba(255,220,120,.9)';ctx.lineWidth=3*q0.s;ctx.beginPath();ctx.moveTo(q0.x,q0.y-bzP(b)*q0.s);ctx.lineTo(q1.x,q1.y-bzP(b)*q1.s);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=1.2*q0.s;ctx.beginPath();ctx.moveTo(q0.x,q0.y-bzP(b)*q0.s);ctx.lineTo(q1.x,q1.y-bzP(b)*q1.s);ctx.stroke()}
  for(const b of ebul){const q=pj(b.x,b.y);const bcl=b.col||'#6aa8ff';ctx.shadowColor=bcl;ctx.shadowBlur=14;circ(q.x,q.y-30*q.s,b.r*q.s,bcl);ctx.shadowBlur=0;circ(q.x,q.y-30*q.s,3.5*q.s,b.col?'#fff3c8':'#e0f0ff')}
  drawFX();
- for(const q of parts){const p=pj(q.x,q.y),z=q.s*p.s;ctx.globalAlpha=clamp(q.t/q.m,0,1);ctx.fillStyle=q.c;ctx.fillRect(p.x-z/2,p.y-34*p.s-z/2,z,z)}ctx.globalAlpha=1;
- for(const q of fts){const p=pj(q.x,q.y);ctx.globalAlpha=clamp(q.t,0,1);T(q.txt,p.x,p.y-70*p.s,15,q.col);ctx.globalAlpha=1}
+ for(const q of parts){const p=pj(q.x,q.y),z=q.s*p.s;ctx.globalAlpha=clamp(q.t/q.m,0,1);ctx.fillStyle=q.c;ctx.fillRect(p.x-z/2,p.y-(34+(q.z||0))*p.s-z/2,z,z)}ctx.globalAlpha=1;
+ for(const q of fts){const p=pj(q.x,q.y);ctx.globalAlpha=clamp(q.t,0,1);T(q.txt,p.x,p.y-(70+(q.z||0))*p.s,15,q.col);ctx.globalAlpha=1}
  ctx.restore();
  ctx.save();ctx.beginPath();ctx.rect(vx,0,vw,H);ctx.clip();
  if(invT>0){ctx.globalCompositeOperation='difference';ctx.fillStyle='#fff';ctx.fillRect(vx,0,vw,H);ctx.globalCompositeOperation='source-over'}
@@ -1863,7 +1863,7 @@ function uiTap(x,y){
  if(state==='title'){if(y>262&&y<312&&x<W/2-70){difI=(difI+3)%4;DIF=DIFS[difI];sfx(600,.05,'square',.05)}else if(y>262&&y<312&&x>W/2+70){difI=(difI+1)%4;DIF=DIFS[difI];sfx(600,.05,'square',.05)}else{reset();state='play'}}
  else if(state==='play'){if(x>W-40&&y<34){state='pause';pI=0}}
  else if(state==='over'){if(overT>1){reset();state='play'}}
- else if(state==='pause'){if(CALIB){if(CALIB.step>=2||!navigator.getGamepads)CALIB=null;return}for(let i=0;i<8;i++){const yy=176+i*38;if(y>yy-25&&y<yy+9&&x>260&&x<700){pI=i;pauseAct(i,x>480?1:-1);break}}}}
+ else if(state==='pause'){if(CALIB){if(CALIB.step>=2||!navigator.getGamepads)CALIB=null;return}for(let i=0;i<9;i++){const yy=170+i*34;if(y>yy-25&&y<yy+9&&x>260&&x<700){pI=i;pauseAct(i,x>480?1:-1);break}}}}
 function drawPauseExtra(){
  if(CALIB){ctx.fillStyle='#08030a';ctx.fillRect(0,0,W,H);T('RIGHT STICK SETUP',W/2,150,34,'#fff');T(CALIB.msg||'',W/2,230,20,CALIB.step>=2?'#7fe39a':'#ffd36a');
   T('This teaches the game which stick on YOUR controller plays the C buttons.',W/2,290,14,'#b09c9e');T('Live axes: '+(CALIB.live||'-'),W/2,340,13,'#9fe8ff');T('Esc / Start to cancel',W/2,420,14,'#b09c9e');return}
@@ -1886,7 +1886,7 @@ const HERO_CLASSES=[
  {name:'TRICKSTER',desc:'Quick movement and generous dodge windows.',hp:11,spd:1.2,blade:1,gun:1.05}
 ];
 const LOOKS={hair:['#17131b','#7a342b','#d8b36b','#d8dce8','#5d7eae'],skin:['#f1c7a5','#c98c67','#8e5a43','#5b3a31','#e0b18e'],eyes:['#6bd6ff','#8be07a','#d9a4ff','#ffb45e','#e8e8e8']};
-function forgeApply(){const c=HERO_CLASSES[heroClass];for(const q of PL){q.P.max=c.hp;q.P.hp=c.hp;q.P.classId=heroClass;q.P.look={...heroLook};q.P.inv=[START];q.P.wi=0;q.P.sk=null;q.P.dtMeter=0;q.P.dtT=0;q.P.gunCd=0;} }
+function forgeApply(){const c=HERO_CLASSES[heroClass];for(const q of PL){q.P.max=c.hp;q.P.hp=c.hp;q.P.classId=heroClass;q.P.look={...heroLook};q.inv=[START];q.wi=0;q.WP=START;q.P.inv=0;q.P.sk=null;q.P.dtMeter=0;q.P.dtT=0;q.P.gunCd=0;} }
 function drawForgeOverlay(title,subtitle){ctx.fillStyle='rgba(5,2,8,.94)';ctx.fillRect(0,0,W,H);ctx.textAlign='center';
  const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#ff456c');g.addColorStop(.5,'#a15dff');g.addColorStop(1,'#53cfff');
  T(title,W/2,78,38,'#fff');T(subtitle,W/2,108,14,'#c7b5c5');ctx.strokeStyle='rgba(255,110,145,.6)';ctx.lineWidth=2;ctx.strokeRect(190,135,580,300);}
@@ -1897,7 +1897,7 @@ function drawHeroCreator(){drawForgeOverlay('THE SOUL FORGE','Build your hero. T
 function drawEnding(){drawForgeOverlay('THE FIRST THREE REALMS','You have finished the tutorial. This was only the tutorial.');
  T('All your skills will be lost.',W/2,210,25,'#ffb3c4');T('Your journey is only beginning.',W/2,255,18,'#fff');T('The gun, ocarina and learned abilities fade away.',W/2,290,15,'#c9b7c4');T('Press ENTER / A or tap to create your character',W/2,375,17,'#9fe8ff');}
 function drawOpenWorldIntro(){drawForgeOverlay('THE HOLLOW IS OPEN','The tutorial is over. Explore, hunt, and forge your legend.');T('Your class: '+HERO_CLASSES[heroClass].name,W/2,205,22,'#fff');T('The blade remains. New weapons and firearms can be discovered here.',W/2,250,15,'#d9c7d2');T('Defeat roaming packs, seek boss arenas, and uncover hidden rooms.',W/2,282,15,'#d9c7d2');T('Press ENTER / A or tap to enter the open world',W/2,375,17,'#9fe8ff');}
-{const _stepV9=step;step=function(dt){if(state==='play')_stepV9(dt);if(campaignMode==='tutorial'&&realm>3&&state==='play'){campaignMode='ending';state='ending';endingT=0;realm=3;for(const q of PL){q.P.inv=[START];q.P.wi=0;q.P.sk=null;q.sk=null;q.P.dtMeter=0;q.P.dtT=0;q.P.hp=q.P.max;} }} }
+{const _stepV9=step;step=function(dt){if(state==='play')_stepV9(dt);if(campaignMode==='tutorial'&&realm>3&&state==='play'){campaignMode='ending';state='ending';endingT=0;realm=3;for(const q of PL){q.inv=[START];q.wi=0;q.WP=START;q.P.inv=0;q.P.sk=null;q.sk=null;q.P.dtMeter=0;q.P.dtT=0;q.P.hp=q.P.max;} }} }
 {const _renderV9=render;render=function(){_renderV9();if(state==='ending')drawEnding();else if(state==='creator')drawHeroCreator();else if(state==='openworldIntro')drawOpenWorldIntro();else if(state==='play'&&campaignMode==='openworld'){ctx.fillStyle='rgba(10,30,18,.75)';ctx.fillRect(W/2-88,40,176,23);T('OPEN WORLD  •  '+HERO_CLASSES[heroClass].name,W/2,56,11,'#b7ffb5')}}}
 
 
@@ -2448,8 +2448,8 @@ function drawTrail(){
   wd(q.x,q.y,()=>{ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
    for(let i=0;i<q.n;i++){const a=q.a[i],r0=8,r1=24+(q.sc||130)*eo3(k*1.6)*q.l[i];ctx.strokeStyle='rgba(255,'+(150+i*7)+',70,'+(1-k)+')';ctx.lineWidth=4*(1-k)+1;
     ctx.beginPath();ctx.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);const am=a+q.j[i];ctx.lineTo(Math.cos(am)*(r0+r1)*.55,Math.sin(am)*(r0+r1)*.55);ctx.lineTo(Math.cos(a)*r1,Math.sin(a)*r1);ctx.stroke()}
-   const g=ctx.createRadialGradient(0,0,4,0,0,60+k*60);g.addColorStop(0,'rgba(255,170,80,'+(.5*(1-k))+')');g.addColorStop(1,'rgba(255,120,40,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,120,0,7);ctx.fill();ctx.restore()})}}}
-function crackRing(x,y,sc){const n=11,a=[],l=[],j=[];for(let i=0;i<n;i++){a.push(i/n*Math.PI*2+rnd(-.2,.2));l.push(rnd(.55,1));j.push(rnd(-.35,.35))}rings.push({x,y,t:.9,m:.9,sc:sc||120,k:'crack',n,a,l,j})}
+   const g=ctx.createRadialGradient(0,0,4,0,0,60+k*60);g.addColorStop(0,'rgba(255,170,80,'+(.5*(1-k))+')');g.addColorStop(1,'rgba(255,120,40,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,120,0,7);ctx.fill();ctx.restore()},q.z||0)}}}
+function crackRing(x,y,sc,z){const n=11,a=[],l=[],j=[];for(let i=0;i<n;i++){a.push(i/n*Math.PI*2+rnd(-.2,.2));l.push(rnd(.55,1));j.push(rnd(-.35,.35))}rings.push({x,y,z:z===undefined?gnd(x,y,P.z):z,t:.9,m:.9,sc:sc||120,k:'crack',n,a,l,j})}
 
 /* ====================================================================
    v10 PART 5 - combat: a different move set for every weapon, taunts,
@@ -2612,7 +2612,7 @@ function updSkill(dt,inp){
 {const _pd10=padRead;padRead=function(p,I,slot){const pv=prevs[p.index]||{},t0=!!(p.buttons[8]&&p.buttons[8].pressed)&&!pv[8],t1=!!(p.buttons[11]&&p.buttons[11].pressed)&&!pv[11];_pd10(p,I,slot);if(t0||t1)I.taunt=true}}
 {const _tr10=touchRead;touchRead=function(I){const tp=TC.prs&&TC.prs.taunt;_tr10(I);if(tp&&state==='play')I.taunt=true}}
 {const _tl10=tLayout;tLayout=function(){const L=_tl10(),oc=PL[0]&&PL[0].WP&&PL[0].WP.oc;if(state==='play'&&!oc)L.push({n:'taunt',x:938,y:340,r:22,c:'#ffd36a',l:'TAUNT'});return L}}
-{const _r10=render;render=function(){_r10();if(state==='pause'&&!CALIB)T('Taunt: T key, Select button, or the TAUNT touch button (raises your style rank)',W/2,456,12,'#ffd36a')}}
+{const _r10=render;render=function(){_r10();if(state==='pause'&&!CALIB)T('Taunt: T key, Select button, or the TAUNT touch button (raises your style rank)',W/2,521,10,'#ffd36a')}}
 
 /* ---------- the forge shows your hero with the new body ---------- */
 function previewHero(){
@@ -2621,6 +2621,257 @@ function previewHero(){
  const X={x:96,y:430,k:1.7,yaw:Math.PI/2+Math.sin(t*.8)*.7,pal:rigPal(q),tint:null,wt,rg,wcol:'#cfe6ff',dtOn:false};
  ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(96,436,52,16,0,0,7);ctx.fill();drawRig(R,X);time=ts}
 {const _dc10=drawHeroCreator;drawHeroCreator=function(){_dc10();previewHero()}}
+
+/* ====================================================================
+   v11 - shots leave the real muzzle at the hero's height, and every attack
+   effect stands on the surface under the hero (pillars, platforms)
+   ==================================================================== */
+/* bullet height while flying: from the muzzle down/up to the target's chest */
+function bzP(b){if(b.z0===undefined)return 38;const f=b.dd>1?clamp(Math.hypot(b.x-b.sx,b.y-b.sy)/b.dd,0,1):1;return b.z0+(b.zt-b.z0)*f}
+/* where the pistol muzzle really is (in the fully aimed pose), in world coordinates */
+function muzzleW(q,yaw){
+ const rg=q.P.rg;if(!rg)return null;
+ try{const ps0=buildPose(q,rg,{}),a=clonePs(ps0);gunPose(q.P,a);const ps=blendPs(ps0,a,1),R=solveRig(ps,wtype(q.WP||WP)),d=R.bR;
+  return toW(q.P,yaw,[R.hR[0]+d[0]*24,R.hR[1]+d[1]*24,R.hR[2]+d[2]*24])}catch(e){return null}}
+{const _sh11=shoot;shoot=function(dtOn){const n0=pbul.length;_sh11(dtOn);
+ if(pbul.length>n0){const b=pbul[pbul.length-1],yaw=Math.atan2(P.fy,P.fx),m=muzzleW(cur,yaw);
+  let mx=P.x+P.fx*26,my=P.y+P.fy*26,mz=P.z+38;if(m&&isFinite(m[0]+m[1]+m[2])){mx=m[0];my=m[1];mz=m[2]}
+  b.x=mx;b.y=my;b.sx=mx;b.sy=my;b.z0=mz;
+  const t=nearest(9999);let zt=mz,dd=1;if(t){zt=(t.fly?t.z:0)+34;dd=Math.max(40,Math.hypot(t.x-mx,t.y-my))}
+  b.zt=zt;b.dd=dd;
+  for(let i=0;i<5;i++)parts.push({x:mx+P.fx*3,y:my+P.fy*3,z:mz-34,vx:P.fx*rnd(80,260)+rnd(-60,60),vy:P.fy*rnd(80,260)+rnd(-60,60),t:.16,m:.16,c:i%2?'#fff3b0':'#ffb347',s:rnd(2,4)});
+  /* the spent casing flies out of the gun's side at gun height */
+  const cs=parts[parts.length-6];if(cs&&cs.c==='#d9b25a'){cs.x=mx-P.fx*12;cs.y=my-P.fy*12;cs.z=mz-34}}}}
+
+/* effects made while a hero acts stand on the floor/pillar under the effect, not on the room floor */
+{const _pl11=player;player=function(dt,inp){const nr=rings.length,np=parts.length,nf=fts.length,A_=rings,B_=parts,C_=fts;
+ _pl11(dt,inp);
+ if(rings===A_)for(let i=nr;i<rings.length;i++){const q=rings[i];if(q.z===undefined)q.z=gnd(q.x,q.y,P.z)}
+ if(parts===B_)for(let i=np;i<parts.length;i++){const q=parts[i];if(q.z===undefined)q.z=gnd(q.x,q.y,P.z)}
+ if(fts===C_)for(let i=nf;i<fts.length;i++){const q=fts[i];if(q.z===undefined)q.z=Math.hypot(q.x-P.x,q.y-P.y)<30?gnd(P.x,P.y,P.z):0}}}
+
+/* Rift Cut wind-up circle + glow rise with the hero */
+function drawJC(){if(sk.fired)return;const t=clamp(sk.t/.42,0,1),tg=sk.tgt&&!sk.tgt.dead?sk.tgt:null,ox=tg?tg.x:P.x,oy=tg?tg.y:P.y,p=pj(P.x,P.y),R=150*(1-t*.8)+30,gold=sk.t>.3&&sk.t<.42;
+ wd(ox,oy,()=>{ctx.lineWidth=3;for(let i=0;i<2;i++){ctx.strokeStyle=gold?'rgba(255,225,120,.95)':'rgba(130,200,255,'+(.3+t*.6)+')';ctx.beginPath();ctx.arc(0,0,R+i*14,0,7);ctx.stroke()}
+  for(let i=0;i<8;i++){const a=i/8*6.283+sk.t*4;ctx.save();ctx.translate(Math.cos(a)*R,Math.sin(a)*R);ctx.rotate(a+Math.PI);ctx.fillStyle=gold?'rgba(255,230,140,.9)':'rgba(185,228,255,'+(.3+t*.6)+')';ctx.beginPath();ctx.moveTo(0,-4);ctx.lineTo(60,0);ctx.lineTo(0,4);ctx.closePath();ctx.fill();ctx.restore()}},tg?(tg.fly?tg.z:gnd(tg.x,tg.y,P.z)):gnd(P.x,P.y,P.z));
+ const cy=p.y-(50+P.z)*p.s,g=ctx.createRadialGradient(p.x,cy,4,p.x,cy,115*p.s);g.addColorStop(0,'rgba(120,190,255,'+.45*t+')');g.addColorStop(1,'rgba(120,190,255,0)');ctx.fillStyle=g;ctx.fillRect(p.x-125*p.s,cy-125*p.s,250*p.s,250*p.s)}
+
+/* ====================================================================
+   v11 TUTORIAL - a practice hall with monsters that cannot hurt you and
+   step-by-step prompts that match what you are playing on:
+   touch screen (the real on-screen buttons light up), PlayStation, Xbox,
+   Switch controllers (the real button names) or keyboard.
+   ==================================================================== */
+const TUT={on:false,i:0,t:0,g:{},mv:0,lx:0,ly:0,done:false,adv:0,go:false,skip:false,tap:null,l3:false,spawnT:0,prev:{}};
+/* which kind of input was used last (a controller can also send key events on Android, so a key right after a pad press counts as the pad) */
+try{addEventListener('keydown',e=>{TUT.tk=performance.now()})}catch(e){}
+try{cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')TUT.tt=performance.now()})}catch(e){}
+function tutDev(){const k=TUT.tk||0,p=TUT.tp||0,t=TUT.tt||0,m=Math.max(k,p,t);
+ if(!m)return hasPad[0]?'pad':TC.on?'touch':'kb';
+ if(m===t&&t>0)return'touch';
+ if(hasPad[0]&&p&&m-p<250)return'pad';
+ return m===k?'kb':'pad'}
+const PADL={ps:{0:'✕',1:'○',2:'□',3:'△',4:'L1',5:'R1',6:'L2',7:'R2',8:'SELECT',9:'OPTIONS',10:'L3',11:'R3'},
+ xbox:{0:'A',1:'B',2:'X',3:'Y',4:'LB',5:'RB',6:'LT',7:'RT',8:'VIEW',9:'MENU',10:'LS',11:'RS'},
+ nin:{0:'B',1:'A',2:'Y',3:'X',4:'L',5:'R',6:'ZL',7:'ZR',8:'-',9:'+',10:'LS',11:'RS'}};
+const PADC={ps:{0:'#6f9cff',1:'#ff6f83',2:'#ff9be0',3:'#5fdc9f'},xbox:{0:'#5fdc7f',1:'#ff6a6a',2:'#6f9cff',3:'#ffd45a'},nin:{}};
+/* chip tokens: {l:label,c:colour,w:'+'|'then'|'txt'} */
+const cB=n=>({b:n});
+const rsChip=c=>{if(c.b===undefined)return c;const k=padKind||'xbox';return{l:(PADL[k]||PADL.xbox)[c.b],c:(PADC[k]||{})[c.b]||'#d6dcec',r:c.b<4}};
+const cK=s=>({l:s,c:'#d6dcec',k:1}),cT=s=>({l:s,t:1}),cP={l:'+',p:1};
+const AIRQ=()=>P.z>gnd(P.x,P.y,P.z)+8;
+const TS=[
+ {ti:'MOVE',tx:()=>'Walk around the room.',kb:[cK('W'),cK('A'),cK('S'),cK('D'),cT('or arrow keys')],pad:[cT('LEFT STICK')],tc:['stick'],mons:0,ok:()=>TUT.mv>320},
+ {ti:'JUMP',tx:()=>'Jump! Try hopping onto the stone blocks.',kb:[cK('SPACE')],pad:[cB(0)],tc:['jump'],mons:0,ok:e=>e.jump},
+ {ti:'DOUBLE JUMP',tx:()=>'Press jump again while you are in the air.',kb:[cK('SPACE'),cT('twice')],pad:[cB(0),cT('twice')],tc:['jump'],mons:0,ok:e=>e.dj},
+ {ti:'DASH',tx:()=>'Dash to dodge. You are safe while dashing.',kb:[cK('SHIFT')],pad:[cB(1)],tc:['dash'],mons:0,ok:e=>e.dash},
+ {ti:'SWORD',tx:()=>'Slash the imps with your weapon. Hit 3 times.',kb:[cK('J')],pad:[cB(3)],tc:['atk'],mons:2,ok:(e,g)=>(g.n=(g.n||0)+(e.swing?1:0))>=3},
+ {ti:'3-HIT COMBO',tx:()=>'Keep tapping: the third hit is a big finisher!',kb:[cK('J'),cT('x3')],pad:[cB(3),cT('x3')],tc:['atk'],mons:2,ok:e=>e.swing&&P.step===2},
+ {ti:'AIR ATTACK',tx:()=>'Jump, then attack in the air. The blade follows you!',kb:[cK('SPACE'),cP,cK('J')],pad:[cB(0),cP,cB(3)],tc:['jump','atk'],mons:2,ok:e=>e.swing&&AIRQ()},
+ {ti:'GUN',tx:()=>'Shoot the imps. Hold the button to keep firing.',kb:[cK('L'),cT('hold')],pad:[cB(2),cT('hold')],tc:['shoot'],mons:2,ok:(e,g)=>(g.n=(g.n||0)+(e.shot?1:0))>=3},
+ {ti:'LOCK ON',tx:()=>'Hold lock-on near an imp. Your attacks aim at it.',kb:[cK('Q'),cT('hold')],pad:[cB(5),cT('hold')],tc:['lock'],mons:2,ok:e=>e.lock},
+ {ti:'SHADOW RUSH',tx:()=>'Dash THROUGH the imps with a skill rush.',kb:[cK('Q'),cP,cK('SHIFT')],pad:[cB(5),cP,cB(1)],tc:['st'],mons:3,ok:e=>e.sk==='st'},
+ {ti:'BLADE STORM',tx:()=>'Whirl your blades. Push the stick TOWARD the imps while you attack.',kb:[cK('Q'),cP,cK('J'),cT('+ move toward imps')],pad:[cB(5),cP,cB(3),cT('+ stick toward imps')],tc:['sh'],mons:3,ok:e=>e.sk==='sh'},
+ {ti:'RIFT CUT',tx:()=>'Pull the stick BACK (away from the imps) while you attack.',kb:[cK('Q'),cP,cK('J'),cT('+ move away from imps')],pad:[cB(5),cP,cB(3),cT('+ stick away from imps')],tc:['jc'],mons:3,ok:e=>e.sk==='jc'},
+ {ti:'PERFECT RIFT',tx:()=>'Start a Rift Cut, then press the skill again when the ring flashes GOLD!',kb:[cK('Q'),cP,cK('J'),cT('+ away, then again at the flash')],pad:[cB(5),cP,cB(3),cT('+ back, then again at the flash')],tc:['jc'],mons:3,ok:e=>e.run},
+ {ti:'TAUNT',tx:()=>'Taunt to raise your STYLE rank. It gives less every time!',kb:[cK('T')],pad:[cB(8),cT('or'),cB(11)],tc:['taunt'],mons:2,ok:e=>e.taunt},
+ {ti:'WEAPONS',tx:()=>'Switch weapons. Each one fights in its own way!',kb:[cK('R'),cT('or'),cK('F')],pad:[cB(4),cT('or'),cB(6)],tc:['prev','next'],mons:2,ok:e=>e.wp}];
+/* the on-screen text for each way to play */
+function tutChips(S,dev){return(dev==='touch'?[]:dev==='pad'?S.pad:S.kb).map(rsChip)}
+function tutSkipLabel(dev){return dev==='touch'?'tap SKIP':dev==='pad'?'skip: '+((PADL[padKind]||PADL.xbox)[10]):'skip: N'}
+
+/* ---------- start / stop ---------- */
+function startTutorial(){
+ TUT.starting=true;reset();TUT.starting=false;
+ const q=PL[0],R=q.room,cy=(A.y1+A.y2)/2;
+ Object.assign(R,{tut:1,type:'tutorial',w:48*22,cleared:1,locked:0,chestObj:null,secretObj:null,tablet:null,th:0,plats:[]});
+ R.plats.push({x:A.x1+640,y:cy-70,w:105,d:80,h:44,sk:0,ow:0,sc:1,t:'blk'},{x:A.x1+745,y:cy-70,w:105,d:80,h:88,sk:0,ow:0,sc:1,t:'blk'},{x:A.x1+420,y:cy+110,w:120,d:70,h:44,sk:0,ow:0,sc:1,t:'blk'});
+ const mw=(t,n)=>Object.assign({},START,{t,name:n},WT.find(w=>w.t===t)||{});
+ q.inv=[START,mw('Greatsword','Great Cleaver'),mw('Twin Blades','Twin Fangs'),mw('Spear','Hollow Spear'),mw('Scythe','Reaper Scythe')];q.wi=0;q.WP=START;
+ Object.assign(TUT,{on:true,i:0,t:0,g:{},mv:0,lx:0,ly:0,done:false,adv:0,skip:false,tap:null,spawnT:0,prev:{},doneT:0});
+ flushP();flushR();curR=null;useR(R);fade=1;banner={t:2.4,txt:'PRACTICE ROOM'};flushR();state='play'}
+{const _rs=reset;reset=function(){if(!TUT.starting)TUT.on=false;_rs()}}
+{const _hu=hurt;hurt=function(n,air){if(TUT.on)return false;return _hu(n,air)}}
+{const _dd=drawDoors;drawDoors=function(){if(room&&room.tut)return;_dd()}}
+{const _dm=drawMini;drawMini=function(){if(room&&room.tut)return;_dm()}}
+
+/* ---------- per-frame logic (runs inside the room logic of the practice hall) ---------- */
+function tutEnemies(want){
+ TUT.spawnT-=1/60;
+ const n=enemies.filter(e=>!e.dead).length;
+ if(n<want&&TUT.spawnT<=0){TUT.spawnT=.9;const a=rnd(0,6.283),x=clamp(P.x+Math.cos(a)*rnd(190,300),A.x1+70,A.x2-70),y=clamp(P.y+Math.sin(a)*rnd(110,190),A.y1+60,A.y2-60);const e=mk('imp',x,y,0);e.hp=e.mx=Math.max(6,Math.round(e.hp*.8));enemies.push(e)}}
+function tutTick(dt,pls){
+ const q=PL[0];if(!q||q.P.dead&&false)return;use(q);
+ P.hp=P.max;P.dead=0;
+ const pv=TUT.prev,gh=gnd(P.x,P.y,P.z),air=P.z>gh+5;
+ TUT.t+=dt;
+ if(Math.hypot(P.x-TUT.lx,P.y-TUT.ly)<80)TUT.mv+=Math.hypot(P.x-TUT.lx,P.y-TUT.ly);TUT.lx=P.x;TUT.ly=P.y;
+ const ev={jump:air&&!pv.air&&P.vz>0||(air&&!pv.air),dj:!!P.dj&&!pv.dj,dash:P.dashT>0&&!(pv.dash>0),swing:P.swing>0&&!(pv.swing>0),shot:P.gunT>0&&!(pv.gun>0),
+  sk:sk&&!pv.sk?sk.k:null,run:!!(sk&&sk.run),taunt:P.tauntT>0&&!(pv.taunt>0),lock:!!P.lock&&!pv.lock,wp:pv.wp&&pv.wp!==WP.name};
+ pv.air=air;pv.dj=!!P.dj;pv.dash=P.dashT;pv.swing=P.swing;pv.gun=P.gunT;pv.sk=sk?sk.k:null;pv.taunt=P.tauntT;pv.lock=!!P.lock;pv.wp=WP.name;
+ if(TUT.done){TUT.doneT+=dt;return}
+ const S=TS[TUT.i];
+ tutEnemies(S.mons||0);
+ if(TUT.adv>0){TUT.adv-=dt;if(TUT.adv<=0){TUT.i++;TUT.g={};TUT.t=0;if(TUT.i>=TS.length){TUT.done=true;TUT.doneT=0;banner={t:2.5,txt:'TUTORIAL COMPLETE'};sfx(880,.3,'triangle',.08);sfx(1320,.4,'triangle',.07)}}return}
+ let ok=false;try{ok=!!S.ok(ev,TUT.g)}catch(e){ok=false}
+ if(TUT.skip){TUT.skip=false;ok=true;TUT.skipped=1}
+ if(ok){TUT.adv=.9;TUT.ok=TUT.skipped?0:1;TUT.skipped=0;sfx(660,.1,'triangle',.07);sfx(990,.16,'triangle',.07);for(let i=0;i<14;i++)parts.push({x:P.x,y:P.y,z:P.z,vx:rnd(-120,120),vy:rnd(-120,40),t:.6,m:.6,c:'#8dffb0',s:rnd(2,4)})}}
+{const _rl=roomLogic;roomLogic=function(dt,pls){if(room&&room.tut){fade=Math.max(0,fade-dt*3);room.locked=false;tutTick(dt,pls);return}_rl(dt,pls)}}
+
+/* ---------- inputs: skip, title / pause entry, completion ---------- */
+{const _kb=kbInput;kbInput=function(){const I=_kb();if(pr.KeyN&&TUT.on)TUT.skip=true;if(state==='title'&&pr.KeyH)TUT.go=true;if(TUT.on&&TUT.done&&TUT.doneT>1&&(pr.Enter||pr.Space))TUT.exit=true;return I}}
+{const _pd=padRead;padRead=function(p,I,slot){const b=n=>!!(p.buttons[n]&&p.buttons[n].pressed),prv=prevs[p.index]||{},e3=b(3)&&!prv[3],e0=b(0)&&!prv[0],e9=b(9)&&!prv[9],l3=b(10)&&!prv[10];
+ _pd(p,I,slot);
+ if(I.any||Math.hypot(p.axes[0]||0,p.axes[1]||0)>.45)TUT.tp=performance.now();
+ if(state==='title'&&e3)TUT.go=true;
+ if(TUT.on&&l3)TUT.skip=true;
+ if(TUT.on&&TUT.done&&TUT.doneT>1&&(e0||e9))TUT.exit=true}}
+{const _tr=touchRead;touchRead=function(I){const tap=TC.tap,tx=TC.tapX,ty=TC.tapY,sp=TC.prs&&TC.prs.skip;_tr(I);
+ if(TUT.on&&state==='play'){if(sp)TUT.skip=true;if(tap&&TUT.done&&TUT.doneT>1)TUT.exit=true}}}
+{const _tl=tLayout;tLayout=function(){const L=_tl();if(TUT.on&&state==='play'&&!TUT.done&&!(PL[0]&&PL[0].WP&&PL[0].WP.oc))L.push({n:'skip',x:480,y:505,r:20,c:'#ffd0d8',l:'SKIP'});return L}}
+{const _ut=uiTap;uiTap=function(x,y){if(state==='title'&&x>W/2-120&&x<W/2+120&&y>458&&y<514){TUT.go=true;sfx(700,.08,'triangle',.06);return}_ut(x,y)}}
+{const _pi=pauseItems;pauseItems=function(){const L=_pi();L.push(['TUTORIAL','PRACTICE ROOM']);return L}}
+{const _pa=pauseAct;pauseAct=function(i,dir){if(i===8){startTutorial();return}_pa(i,dir)}}
+{const _fr=frame;frame=function(now){
+ if(state==='title'&&TUT.go){TUT.go=false;startTutorial()}
+ if(TUT.exit){TUT.exit=false;if(TUT.on){reset();state='title'}}
+ _fr(now)}}
+
+/* ---------- drawing ---------- */
+function tRR(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath()}
+function chipW(c){return c.p?18:c.t?8+String(c.l).length*7.2:Math.max(30,14+String(c.l).length*10.5)}
+function drawChips(chips,cx,cy){
+ let tot=0;for(const c of chips)tot+=chipW(c)+7;tot-=7;let x=cx-tot/2;
+ for(const c of chips){const w=chipW(c);
+  if(c.p){T('+',x+w/2,cy+6,19,'#ffd36a')}
+  else if(c.t){ctx.font='bold 13px '+F;T(c.l,x+w/2,cy+5,13,'#c9b9c4')}
+  else{const wob=1+.06*Math.sin(time*6);ctx.save();ctx.translate(x+w/2,cy);ctx.scale(wob,wob);
+   ctx.fillStyle='rgba(12,8,18,.95)';ctx.strokeStyle=c.c;ctx.lineWidth=2.4;
+   if(c.r||(String(c.l).length===1&&!c.k)){ctx.beginPath();ctx.arc(0,0,15,0,7);ctx.fill();ctx.stroke()}else{tRR(-w/2,-15,w,30,8);ctx.fill();ctx.stroke()}
+   T(c.l,0,6,String(c.l).length>2?13:17,c.c);ctx.restore()}
+  x+=w+7}}
+function drawTouchHints(S){
+ const L=tLayout(),pul=.5+.5*Math.sin(time*7);
+ for(const n of S.tc){
+  if(n==='stick'){const x=TC.ox||130,y=TC.oy||420;ctx.save();ctx.strokeStyle='rgba(255,230,120,'+(.35+.5*pul)+')';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,58+4*pul,0,7);ctx.stroke();
+   for(const a of[0,1.571,3.142,4.712]){ctx.beginPath();ctx.moveTo(x+Math.cos(a)*70,y+Math.sin(a)*70);ctx.lineTo(x+Math.cos(a)*92,y+Math.sin(a)*92);ctx.stroke()}ctx.restore();T('DRAG',x,y-80,14,'#ffe27a');continue}
+  const b=L.find(o=>o.n===n);if(!b)continue;
+  ctx.save();ctx.strokeStyle='rgba(255,230,120,'+(.45+.55*pul)+')';ctx.lineWidth=4;ctx.beginPath();ctx.arc(b.x,b.y,b.r+7+4*pul,0,7);ctx.stroke();ctx.restore();
+  T(n==='lock'||n==='shoot'?'HOLD':'TAP',b.x,b.y-b.r-14-3*pul,13,'#ffe27a')}}
+function drawTut(){
+ if(!TUT.on||state!=='play')return;
+ const dev=tutDev();ctx.save();ctx.textBaseline='alphabetic';
+ if(TUT.done){
+  ctx.fillStyle='rgba(8,4,12,.82)';tRR(W/2-270,150,540,230,16);ctx.fill();ctx.strokeStyle='#8dffb0';ctx.lineWidth=3;ctx.stroke();
+  T('TUTORIAL COMPLETE!',W/2,205,34,'#8dffb0');
+  T('You know every move. Go chain some style!',W/2,245,17,'#fff');
+  T('Move, jump, dash, combos, gun, lock-on,',W/2,283,14,'#c9b9c4');T('Shadow Rush, Blade Storm, Rift Cut, taunt, weapons.',W/2,303,14,'#c9b9c4');
+  if(TUT.doneT>1){const pul=.6+.4*Math.sin(time*5);ctx.globalAlpha=pul;T(dev==='touch'?'TAP TO RETURN TO THE TITLE':dev==='pad'?'PRESS '+(PADL[padKind]||PADL.xbox)[0]+' TO RETURN TO THE TITLE':'PRESS ENTER TO RETURN TO THE TITLE',W/2,352,16,'#ffe27a');ctx.globalAlpha=1}
+  ctx.restore();return}
+ const S=TS[TUT.i];if(!S){ctx.restore();return}
+ const w=600,x0=W/2-w/2,y0=64,h=92;
+ ctx.fillStyle='rgba(8,4,12,.8)';tRR(x0,y0,w,h,14);ctx.fill();ctx.strokeStyle=TUT.adv>0?'#8dffb0':'#ffd36a';ctx.lineWidth=2.5;ctx.stroke();
+ if(TUT.adv>0){T('NICE!',W/2,y0+58,32,'#8dffb0')}
+ else{
+  T('PRACTICE '+(TUT.i+1)+'/'+TS.length+'  -  '+S.ti,W/2,y0+23,15,'#ffd36a');
+  {const tx=S.tx(dev);T(tx,W/2,y0+46,Math.max(11,Math.min(16,Math.floor(570/(tx.length*.62)))),'#fff')}
+  if(dev==='touch')T('Tap the glowing button on the screen',W/2,y0+75,14,'#9fe8ff');
+  else drawChips(tutChips(S,dev),W/2,y0+71);
+  ctx.globalAlpha=.7;T(tutSkipLabel(dev),x0+w-16,y0+h-8,11,'#c9b9c4','right');ctx.globalAlpha=1}
+ for(let i=0;i<TS.length;i++){ctx.fillStyle=i<TUT.i?'#8dffb0':i===TUT.i?'#ffd36a':'rgba(255,255,255,.22)';ctx.beginPath();ctx.arc(W/2-(TS.length-1)*7+i*14,y0+h+11,3.4,0,7);ctx.fill()}
+ if(dev==='touch'&&TUT.adv<=0)drawTouchHints(S);
+ ctx.restore()}
+{const _r=render;render=function(){_r();drawTut();
+ if(state==='title'){const pul=.5+.5*Math.sin(time*4),dev=tutDev();
+  ctx.save();ctx.fillStyle='rgba(12,8,18,.85)';tRR(W/2-120,462,240,46,12);ctx.fill();ctx.strokeStyle='rgba(255,211,106,'+(.6+.4*pul)+')';ctx.lineWidth=2.5;ctx.stroke();
+  T('TUTORIAL',W/2-18,493,22,'#ffd36a');
+  const c=dev==='pad'?rsChip(cB(3)):cK('H');drawChips(dev==='touch'?[cT('TAP')]:[c],W/2+78,485);ctx.restore()}}}
+
+/* ====================================================================
+   v11 SAFETY NET - one glitch can never freeze or black out the game again.
+   (A single bad number used to make the canvas throw inside the frame
+   loop, which stopped the loop for good: black screen, no touch, music
+   still playing.)
+   ==================================================================== */
+const GLT={n:0,t:0,d:0,gx:0,gy:0,toast:0,log:[],burst:[],hard:0};
+/* count save()/restore() so a half-drawn frame can be unwound */
+{const sv=ctx.save,rs=ctx.restore;ctx.save=function(){GLT.d++;return sv.call(this)};ctx.restore=function(){GLT.d=Math.max(0,GLT.d-1);return rs.call(this)}}
+const finiteN=v=>typeof v!=='number'||isFinite(v);
+function fixNums(o,def,seen,d){if(!o||typeof o!=='object'||d>3||seen.has(o))return 0;seen.add(o);let n=0;
+ for(const k in o){if(k==='room'||k==='B'||k==='o'||k==='tgt'||k==='lock'||k==='e'||k==='WP'||k==='ret'||k==='secRoom')continue;const v=o[k];
+  if(typeof v==='number'){if(!isFinite(v)){o[k]=def&&def[k]!==undefined?def[k]:0;n++}}
+  else if(v&&typeof v==='object')n+=fixNums(v,null,seen,d+1)}return n}
+function dirty(o,seen,d){if(!o||typeof o!=='object'||d>3||seen.has(o))return false;seen.add(o);
+ for(const k in o){const v=o[k];if(typeof v==='number'&&!isFinite(v))return true;if(v&&typeof v==='object'&&k!=='room'&&k!=='B'&&k!=='o'&&k!=='tgt'&&k!=='lock'&&k!=='e'&&k!=='WP'&&dirty(v,seen,d+1))return true}return false}
+function heal(){
+ const cx=(A.x1+A.x2)/2,cy=(A.y1+A.y2)/2;
+ for(const q of PL){const p=q.P;
+  if(!finiteN(p.x)||!finiteN(p.y)){p.x=GLT.gx||cx;p.y=GLT.gy||cy}
+  if(!finiteN(p.z)||!finiteN(p.vz)){p.z=0;p.vz=0}
+  if(p.rg&&dirty(p.rg,new Set(),0))p.rg=undefined;
+  fixNums(p,{x:p.x,y:p.y},new Set(),0);fixNums(q,null,new Set(),0);q.cam=null;
+  if(typeof p.inv!=='number'||!isFinite(p.inv))p.inv=0}
+ /* drop effects/enemies/bullets that carry a bad number, in every room a hero stands in */
+ const rooms=new Set(PL.map(q=>q.room));
+ for(const R of rooms){if(!R)continue;if(!R.B)continue;const b=R.B,live=(R===curR);
+  for(const nm of['enemies','ebul','pbul','parts','drops','fts','cuts','rings','trail','ghosts']){
+   const arr=live?globalThis[nm]||eval(nm):b[nm];if(!arr)continue;
+   for(let i=arr.length-1;i>=0;i--)if(dirty(arr[i],new Set(),0))arr.splice(i,1)}}
+ if(!finiteN(shake))shake=0;if(!finiteN(hitstop))hitstop=0;if(!finiteN(flash))flash=0;if(!finiteN(invT))invT=0;if(!finiteN(fade))fade=0;if(!finiteN(CAMX))CAMX=cx;}
+function glitch(where,e){
+ GLT.n++;const now=performance.now();GLT.burst=GLT.burst.filter(t=>now-t<4000);GLT.burst.push(now);
+ const msg=where+': '+(e&&e.message?e.message:String(e))+' @ '+String((e&&e.stack||'').split('\n')[1]||'').trim().slice(0,90);
+ GLT.last=msg;GLT.log.unshift(msg);GLT.log.length=Math.min(GLT.log.length,5);GLT.toast=3;
+ try{localStorage.setItem('hh_glitch',JSON.stringify({n:GLT.n,log:GLT.log,when:new Date().toISOString()}))}catch(_){}
+ /* many glitches in a few seconds: stop whatever is stuck */
+ if(GLT.burst.length>=8){GLT.burst.length=0;GLT.hard++;
+  try{for(const q of PL){q.sk=null;q.P.sk=null;q.P.hq=[];q.P.swing=0;q.P.dashT=0;q.P.tauntT=0;q.P.lock=null}sk=null;
+   for(const nm of['enemies','ebul','pbul','parts','cuts','rings','trail','ghosts','fts'])try{eval(nm).length=0}catch(_){}hitstop=0;flash=0;invT=0;fade=0}catch(_){}
+  if(GLT.hard>=3){GLT.hard=0;try{reset();state='title'}catch(_){}}}}
+{const _st=step;step=function(dt){try{_st(dt);
+  const p=PL[0]&&PL[0].P;if(p&&isFinite(p.x+p.y)){GLT.gx=p.x;GLT.gy=p.y}
+  if((GLT.t=(GLT.t+1)%20)===0){let bad=false;
+   for(const q of PL){if(!finiteN(q.P.x)||!finiteN(q.P.y)||!finiteN(q.P.z)||!finiteN(q.cam)){bad=true;break}
+    const b=q.room&&q.room.B;if(b)for(const nm of['enemies','ebul','pbul','drops']){const a=b[nm];if(a)for(let i=0;i<a.length;i++){const o=a[i];if(!finiteN(o.x)||!finiteN(o.y)||!finiteN(o.hp)||!finiteN(o.z)){bad=true;break}}if(bad)break}
+    if(bad)break}
+   if(bad)heal()}}
+ catch(e){glitch('update',e);try{heal()}catch(_){}}}}
+{const _rn=render;render=function(){
+ const d0=GLT.d;
+ try{if(ctx.isContextLost&&ctx.isContextLost())return;for(const q of PL)if(!finiteN(q.cam))q.cam=null;_rn()}
+ catch(e){glitch('draw',e);try{while(GLT.d>d0)ctx.restore();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.shadowBlur=0;
+   try{flushP()}catch(_){}try{flushR()}catch(_){}heal();_rn()}
+  catch(e2){try{while(GLT.d>d0)ctx.restore();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.fillStyle='#0b0508';ctx.fillRect(0,0,W,H);T('Recovering...',W/2,H/2,22,'#ffd0d8')}catch(_){}}}
+ if(GLT.toast>0){GLT.toast-=1/60;try{ctx.save();ctx.globalAlpha=Math.min(1,GLT.toast);T('(recovered from a glitch)',10,H-8,11,'#ffd0d8','left');ctx.restore()}catch(_){}}}}
+{const _fr=frame;frame=function(now){window.__hhBeat=(window.__hhBeat||0)+1;try{_fr(now)}catch(e){glitch('frame',e);try{heal()}catch(_){}try{requestAnimationFrame(frame)}catch(_){}}}}
+/* a hidden/backgrounded app pauses instead of running blind */
+try{document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')state='pause'})}catch(_){}
+/* the Android app calls this when it comes back to the front */
+window.__hhResume=function(){try{if(AC&&AC.state==='suspended')AC.resume()}catch(_){}last=performance.now();for(const k in keys)keys[k]=false};
+/* errors from timers (music etc.) are logged but never stop anything */
+try{addEventListener('error',e=>{GLT.last='window: '+(e&&e.message);try{localStorage.setItem('hh_glitch',JSON.stringify({n:++GLT.n,log:[GLT.last],when:new Date().toISOString()}))}catch(_){}})}catch(_){}
+/* pause screen shows the last glitch (so it can be reported) */
+{const _rp=render;render=function(){_rp();if(state==='pause'&&GLT.last){try{ctx.save();ctx.globalAlpha=.8;T('last glitch: '+GLT.last.slice(0,110),W/2,H-6,9,'#8a7a80');ctx.restore()}catch(_){}}}}
 
 /* ---------- main loop ---------- */
 cv.addEventListener('click',e=>{cv.focus();if(performance.now()-TC.lt<700)return;const q=tPos(e);uiTap(q.x,q.y)});
@@ -2639,7 +2890,7 @@ function frame(now){
  else if(state==='over'){overT+=dt;if(overT>1&&(I.confirm||I.pause||I.enter||J.confirm)){reset();state='play'}}
  else if(state==='pause'&&CALIB){calibTick(I)}
  else if(state==='pause'){
-  if(Math.abs(I.my)>.6&&Math.abs(lMy)<=.6){pI=(pI+(I.my>0?1:7))%8;sfx(500,.04,'square',.04)}
+  if(Math.abs(I.my)>.6&&Math.abs(lMy)<=.6){pI=(pI+(I.my>0?1:8))%9;sfx(500,.04,'square',.04)}
   if(Math.abs(I.mx)>.6&&Math.abs(lMx)<=.6&&(pI===1||pI===3||pI===4))pauseAct(pI,I.mx>0?1:-1);
   if(I.pause||J.pause)state='play';else if(I.confirm||J.confirm)pauseAct(pI,1)}
  else if(I.pause||I.enter||J.pause){state='pause';pI=0}
