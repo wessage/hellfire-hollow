@@ -1,0 +1,22 @@
+{
+  "name": "hellfire-hollow",
+  "productName": "Hellfire Hollow",
+  "version": "1.0.0",
+  "description": "Hellfire Hollow for Windows",
+  "main": "main.js",
+  "author": "Hellfire Hollow",
+  "license": "UNLICENSED",
+  "private": true,
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.hellfirehollow.game",
+    "productName": "Hellfire Hollow",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "icon.ico", "game/**"],
+    "win": { "target": [{ "target": "portable", "arch": ["x64"] }], "icon": "icon.ico" },
+    "portable": { "artifactName": "Hellfire-Hollow.exe" }
+  }
+}

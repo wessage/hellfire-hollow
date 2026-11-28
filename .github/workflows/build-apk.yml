@@ -1,4 +1,4 @@
-name: Build Hellfire Hollow APK
+name: Build Hellfire Hollow (Android APK + Windows EXE)
 on:
   workflow_dispatch:
   push:
@@ -7,7 +7,7 @@ permissions:
   contents: write
   actions: read
 jobs:
-  build:
+  android:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,15 +25,49 @@ jobs:
           gradle-version: '8.9'
       - name: Build debug APK
         run: gradle assembleDebug
+      - run: cp app/build/outputs/apk/debug/app-debug.apk Hellfire-Hollow.apk
       - uses: actions/upload-artifact@v4
         with:
           name: Hellfire-Hollow-Android-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
-      - name: Publish the APK on the Releases page (direct download, no zip)
-        continue-on-error: true
+          path: Hellfire-Hollow.apk
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Build the Windows EXE (portable, no install needed)
+        working-directory: pc
+        shell: bash
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          mkdir -p game
+          cp ../app/src/main/assets/index.html game/index.html
+          npm install --no-audit --no-fund
+          npx electron-builder --win portable --x64 --publish never
+          ls -la dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Hellfire-Hollow-Windows-EXE
+          path: pc/dist/Hellfire-Hollow.exe
+
+  release:
+    needs: [android, windows]
+    if: always() && (needs.android.result == 'success' || needs.windows.result == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Publish both files on the Releases page (direct downloads)
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk Hellfire-Hollow.apk
+          ls -la out
           gh release delete latest --cleanup-tag --yes || true
-          gh release create latest Hellfire-Hollow.apk --title "Hellfire Hollow (latest build)" --notes "Build ${{ github.run_number }}" --target "${{ github.sha }}" --latest
+          gh release create latest out/* --title "Hellfire Hollow (latest build)" --notes "Build ${{ github.run_number }}. Android: Hellfire-Hollow.apk. Windows PC: Hellfire-Hollow.exe (if Windows warns, click More info, then Run anyway)." --target "${{ github.sha }}" --latest
