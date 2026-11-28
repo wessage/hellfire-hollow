@@ -21,6 +21,13 @@ Both keep saves in `%APPDATA%\Hellfire Hollow\saves.json` (outside the .exe), so
 - Keyboard and USB / Bluetooth PlayStation, Xbox or Switch controllers work.
 - The files are not signed, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**.
 
+## Added in v20
+- **Vesper fix.** He now waits behind exactly one tune door, and only in the last realm (realm 3); Ryn senses him when that realm starts. Other tune doors give normal hidden guardians. His room always holds him, never a different boss, until you beat him once. His health bar and speech can no longer get stuck on screen.
+- **New 3D model: the Horned Tyrant** is now a full demon lord (hooves, armored chest, wings, tail, claws, curved horns, glowing eyes) instead of round blobs.
+- **New boss: the Hex Matriarch**, a floating witch with a staff: curse-circle rings, lance fans, skull storms, a big curse zone, teleports and summons.
+- **New weapon type: the Katana** (fast, long reach, built-in critical hits) with its own curved blade, round guard, wrapped handle and red tassel. It drops from chests and the statue like other weapons.
+- Sol's floor pathfinding fix: he no longer gets stuck next to some switchback stairs.
+
 ## Added in v19
 - **Sol explores on his own.** Every so often he heads off through the doors to rooms nobody has cleared, fights there alone (split screen shows him), grabs chests, then comes back to find you.
 - **He comes running when you need help**: if you're low on health, fighting a boss, or down, he walks to your room through the doors.
