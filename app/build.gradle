@@ -1,5 +1,7 @@
 plugins { id 'com.android.application' }
 
+def runNo = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+
 android {
     namespace 'com.hellfirehollow.game'
     compileSdk 35
@@ -8,7 +10,18 @@ android {
         applicationId 'com.hellfirehollow.game'
         minSdk 23
         targetSdk 35
-        versionCode 1
-        versionName '1.0'
+        versionCode runNo
+        versionName "1.${runNo}"
+    }
+
+    // One fixed key for every build, so a new APK installs over the old one as an update.
+    signingConfigs {
+        debug {
+            storeFile file('hellfire.keystore')
+            storePassword 'hellfire123'
+            keyAlias 'hellfire'
+            keyPassword 'hellfire123'
+            storeType 'pkcs12'
+        }
     }
 }

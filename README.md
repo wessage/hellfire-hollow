@@ -4,16 +4,16 @@ This project wraps the Hellfire Hollow game (one HTML file, art included) in a s
 
 What the app does: full screen, locked to landscape, screen stays awake, touch controls appear when you touch the screen, PlayStation/Xbox controllers work. The Back button or swipe pauses the game while you play and only leaves from the title screen, so an edge swipe next to the on-screen stick will not close it.
 
-## Build the APK (free, no Android Studio)
+## Install and update
 
-GitHub builds it for you in the cloud:
+Every push to `main` builds a new APK automatically (about 2 minutes). When it finishes:
 
-1. Make a free account at github.com and create a new repository (any name, public or private).
-2. Upload this folder's contents to the repository's `main` branch. The folders `app` and `.github` (note the dot) must go up with everything inside them. On a computer you can drag the whole folder onto the "Upload files" page. A phone or tablet browser usually cannot upload folders, so use a computer for this step if you can.
-3. Open the repository's **Actions** tab, choose **Build Hellfire Hollow APK**, then **Run workflow**. It takes about 5 to 10 minutes.
-4. Open the finished run, scroll to **Artifacts**, download `Hellfire-Hollow-Android-APK`, unzip it and open `app-debug.apk` on your tablet. Android will ask you to allow installs from that app (your browser or file manager).
+1. Open the repository's **Releases** page and tap **Hellfire Hollow (latest build)**.
+2. Tap `Hellfire-Hollow.apk` to download it, then tap the download to install. Android treats it as an update of the app you already have, and your settings stay.
 
-This is a debug build for your own use, not a Play Store release.
+The same file is also on the run's page under **Artifacts** as a zip.
+
+All builds are signed with the key stored in `app/hellfire.keystore`, which is what lets Android accept them as updates. Keep that file. This is a personal-use build, not a Play Store release.
 
 ## Updating the game later
 
