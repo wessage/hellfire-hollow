@@ -21,6 +21,28 @@ Both keep saves in `%APPDATA%\Hellfire Hollow\saves.json` (outside the .exe), so
 - Keyboard and USB / Bluetooth PlayStation, Xbox or Switch controllers work.
 - The files are not signed, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**.
 
+## Added in v23
+- **New boss: the Iron Juggernaut**, a chained warden in plate armor: swings a spiked ball on a chain in a full circle around himself, sends three quake lines rumbling at you, stomps out shockwave rings you have to jump, charges and slams. Full 3D model with a glowing T-visor, curled horns and a spiked ball on a real chain.
+- **New weapon type: the War Hammer**, the slowest and hardest hitting weapon (uses the Greatsword moves), with an iron-banded haft and a rune-lit hammer head.
+- **Fix: Vesper actually hits now.** His rift circles, slashes and dashes used to vanish the moment they appeared, so he could never hurt you.
+- **Fix: in the Gauntlet, Sol stays in the arena** instead of walking to the locked doors between waves.
+
+## Added in v22: GAUNTLET
+- **New mode: GAUNTLET** (title menu). One arena, endless waves. Every wave brings more and tougher demons, every 5th wave a boss, and the arena changes realm after each boss. Clearing a wave heals 2 hearts and revives a downed brother. Each boss drops a weapon chest. Your best wave is saved, and dying puts you straight back in for another run.
+- **Bosses ENRAGE** below a third of their health: a roar, a shockwave, a burning red aura, faster movement and shorter rests between attacks.
+- **Every boss is 3D now.** The **Watcher** is a floating eyeball with an iris that turns to follow you, veins, a spinning ring of runes, orbiting eyelets and hanging tendrils. The **Hollow Duelist** is an armored knight with a horned helm, glowing visor, pauldrons, a torn cape and a long glowing sword he raises to strike.
+- The title menu spaces its rows tighter on PC, where EXIT makes eight.
+
+## Added in v21: OVERDRIVE
+- **Kill-cam.** The final blow on a boss freezes the frame, flashes an anime impact frame, zooms in, drops cinema bars and slams **DEMON SLAIN** while time crawls. Finishing a room with a kill gets a short slow-motion beat and **CLEARED**.
+- **Perfect Dodge → WITCH TIME.** Dash through a bullet, a telegraphed boss attack or a lunging demon at the last moment: the world turns cold and grey, a clock ring appears, and enemies, their bullets and hazards slow to about a fifth of their speed for over two seconds while you keep full speed. It recharges after a few seconds.
+- **Inferno Surge.** Triggering Demon Surge now sets your hero on fire: a shockwave throws nearby demons back, a roar and a burning aura with rising embers stay for the whole Surge.
+- **Soul shatter.** Demons burst into glowing shards that fly, spin and bounce on the floor (bosses explode into dozens).
+- **Battle drums.** An adaptive drum layer (kick, snare, hats, boss toms) plays under the music in fights and gets heavier as your style rank climbs. Rank-ups to A, S, SS and SSS play a power chord.
+- **Atmosphere.** Lightning storms with thunder in the Violet Crypt and Hellfire Hollow, drifting embers, a film vignette, and a heartbeat with a red pulse when your health is low.
+- **New 3D model: the Ember Drake** is now a full dragon: beating membrane wings with glowing veins, an S-curved neck, horned head with a hinged jaw, a belly that glows before it breathes, a roaring fire cone, and a swaying spiked tail.
+- If your system asks for reduced motion, the impact frames, zooms and lightning flashes are turned off.
+
 ## Added in v20
 - **Vesper fix.** He now waits behind exactly one tune door, and only in the last realm (realm 3); Ryn senses him when that realm starts. Other tune doors give normal hidden guardians. His room always holds him, never a different boss, until you beat him once. His health bar and speech can no longer get stuck on screen.
 - **New 3D model: the Horned Tyrant** is now a full demon lord (hooves, armored chest, wings, tail, claws, curved horns, glowing eyes) instead of round blobs.
