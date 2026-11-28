@@ -21,6 +21,12 @@ Both keep saves in `%APPDATA%\Hellfire Hollow\saves.json` (outside the .exe), so
 - Keyboard and USB / Bluetooth PlayStation, Xbox or Switch controllers work.
 - The files are not signed, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**.
 
+## Added in v19
+- **Sol explores on his own.** Every so often he heads off through the doors to rooms nobody has cleared, fights there alone (split screen shows him), grabs chests, then comes back to find you.
+- **He comes running when you need help**: if you're low on health, fighting a boss, or down, he walks to your room through the doors.
+- **He climbs.** Sol checks every block in a room, works out which ones he can reach with a jump or a double jump, and plans a route up stairs, ziggurats, switchbacks, floating slabs, pillars, bridges and moving lifts. He follows you up there and climbs to the prizes on top.
+- **Real pathfinding on the floor**, so he walks around blocks instead of getting caught between them.
+
 ## Added in v18
 - **Sol plays on his own.** With no second controller, your brother Sol joins as an AI partner (title menu: SOL ◀ AI PARTNER / OFF ▶). He notices nobody is holding his controller and enjoys his freedom.
 - He picks targets (protecting Ryn first), combos, uses skills, lands perfect Rift Cuts, shoots flyers, and dodges telegraphed attacks and bullets.
