@@ -21,6 +21,11 @@ Both keep saves in `%APPDATA%\Hellfire Hollow\saves.json` (outside the .exe), so
 - Keyboard and USB / Bluetooth PlayStation, Xbox or Switch controllers work.
 - The files are not signed, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**.
 
+## Added in v16
+
+- **New main menu**: after the intro the title shot itself is the menu (like Devil May Cry 5): NEW GAME, CONTINUE, TUTORIAL, DIFFICULTY, SETTINGS (and EXIT on PC). The demo still starts after 20 seconds of no input.
+- **The hero notices when you stop playing.** After about 20 quiet seconds he turns to you and talks. Answer with X / A, Circle / B, Square / X (1 2 3 on a keyboard, or tap): "I'm here!", "Taking a break." (he sits down too) or "Tell me something." (he talks about your run, the realm, your weapon, the time where you are). Ignore him and he wanders, practises, whistles and eventually sits. Move and he gets back to work.
+
 ## Added in v15
 
 - **Intro cinematic** when the game opens (any button skips it).

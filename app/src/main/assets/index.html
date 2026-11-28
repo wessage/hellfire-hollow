@@ -3210,7 +3210,7 @@ try{addEventListener('keydown',e=>{if(e.code==='Tab'){e.preventDefault();if(stat
 {const _trm=touchRead;touchRead=function(I){const m=TC.prs&&TC.prs.menu;_trm(I);if(m&&state==='play'){MENU.req=true;MENU.reqQ=0}}}
 {const _frm=frame;frame=function(now){
  if(MENU.req){MENU.req=false;if(state==='play')openMenu(MENU.reqQ)}
- if(state==='menu'){const dt=Math.min(.05,(now-last)/1000);last=now;const IN=readInputs();INP=IN;try{menuTick(dt,IN[0]||mkInp(),IN[1]||mkInp())}catch(e){glitch&&glitch('menu',e);closeMenu()}render();requestAnimationFrame(frame);return}
+ if(state==='menu'){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;const IN=readInputs();INP=IN;try{menuTick(dt,IN[0]||mkInp(),IN[1]||mkInp())}catch(e){glitch&&glitch('menu',e);closeMenu()}render();requestAnimationFrame(frame);return}
  _frm(now)}}
 /* touch: tap tabs, arrows, rows, the buttons at the bottom */
 {const _utm=uiTap;uiTap=function(x,y){if(state!=='menu')return _utm(x,y);const q=PL[MENU.q]||PL[0];
@@ -3369,7 +3369,7 @@ function filesTick(dt,I){FILES.t+=dt;if(FILES.t<.15){FILES.lmy=I.my;return}
  if(state==='title'&&e2)FILES.req=1;if(state==='files'&&e3)I.erase=true}}
 {const _frs=frame;frame=function(now){
  if(FILES.req){FILES.req=0;if(state==='title')openFiles()}
- if(state==='files'){const dt=Math.min(.05,(now-last)/1000);last=now;const IN=readInputs();INP=IN;try{filesTick(dt,IN[0]||mkInp())}catch(e){state='title'}render();requestAnimationFrame(frame);return}
+ if(state==='files'){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;const IN=readInputs();INP=IN;try{filesTick(dt,IN[0]||mkInp())}catch(e){state='title'}render();requestAnimationFrame(frame);return}
  _frs(now)}}
 {const _rfs=render;render=function(){if(state==='files'){state='title';try{_rfs()}finally{state='files'}ctx.save();ctx.fillStyle='rgba(6,2,8,.6)';ctx.fillRect(0,0,W,H);ctx.restore();
   const rows=[0,1,2].map(fileLine);rows.push(['BACK','','']);const dk=devKind(),G=PADL[padKind||'xbox']||PADL.xbox;
@@ -3438,9 +3438,9 @@ function drawIntro(){const t=INTRO.t;ctx.save();ctx.setTransform(1,0,0,1,0,0);ct
   ruins(u);
   introHero(W/2,H*.93,1.85,-Math.PI/2,'feet',t);
   embers(u+10,34,'rgba(255,120,70,A)',7);
-  if(INTRO.img&&INTRO.img.complete&&INTRO.img.naturalWidth){const s=215+Math.sin(u*1.5)*4;ctx.globalAlpha=Math.min(1,u*1.5);ctx.drawImage(INTRO.img,W/2-s/2,18+Math.sin(u*1.2)*3,s,s);ctx.globalAlpha=1}
-  ctx.globalAlpha=Math.min(1,Math.max(0,u-.4)*2);chromeText('HELLFIRE HOLLOW',W/2,272,52);ctx.globalAlpha=1;
-  if(u>1.3){ctx.globalAlpha=.55+.45*Math.sin(u*4);T('PRESS ANY BUTTON',W/2,H-34,18,'#ff6a5a');ctx.globalAlpha=1}
+  if(INTRO.img&&INTRO.img.complete&&INTRO.img.naturalWidth){const s=170+Math.sin(u*1.5)*3;ctx.globalAlpha=Math.min(1,u*1.5);ctx.drawImage(INTRO.img,W/2-s/2,8+Math.sin(u*1.2)*2,s,s);ctx.globalAlpha=1}
+  ctx.globalAlpha=Math.min(1,Math.max(0,u-.4)*2);chromeText('HELLFIRE HOLLOW',W/2,206,42);ctx.globalAlpha=1;
+  if(u>1.3){ctx.globalAlpha=.55+.45*Math.sin(u*4);T('PRESS ANY BUTTON',W/2,330,20,'#8ff6ff');ctx.globalAlpha=1}
   vignette(.6);ctx.fillStyle='rgba(255,255,255,'+Math.max(0,.9-u*2.2)+')';ctx.fillRect(0,0,W,H)}
  if(t>1&&t<IN_T[2]){ctx.globalAlpha=.6;T('PRESS ANY BUTTON TO SKIP',W-14,H-14,10,'#b8a8b0','right');ctx.globalAlpha=1}
  ctx.restore()}
@@ -3484,17 +3484,17 @@ function botThink(dt){
  for(const n of[0,1,3,8])if(B.has(n)&&DEMO.prev.has(n))B.delete(n);
  DEMO.prev=B;DEMO.pad=mkBotPad(B,[ax,ay,0,0])}
 {const _fri=frame;frame=function(now){
- if(state==='intro'){const dt=Math.min(.05,(now-last)/1000);last=now;INTRO.t+=dt;time+=dt;
+ if(state==='intro'){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;INTRO.t+=dt;time+=dt;
   const skip=DEMO.hit||realPadActive();DEMO.hit=false;
   if((skip&&INTRO.t>.4)||INTRO.t>=IN_T[3]){if(INTRO.t<IN_T[2]||skip||INTRO.t>=IN_T[3]){state='title';INTRO.done=true;DEMO.idle=0;try{readInputs()}catch(e){}}}
   render();requestAnimationFrame(frame);return}
- if(state==='title'){const dt=Math.min(.05,(now-last)/1000);if(DEMO.hit||realPadActive()){DEMO.idle=0;DEMO.hit=false}else DEMO.idle+=dt;
+ if(state==='title'){const dt=Math.max(0,Math.min(.05,(now-last)/1000));if(DEMO.hit||realPadActive()){DEMO.idle=0;DEMO.hit=false}else DEMO.idle+=dt;
   if(DEMO.idle>20){DEMO.idle=0;startDemo()}}
- if(DEMO.on){DEMO.t+=Math.min(.05,(now-last)/1000);
+ if(DEMO.on){DEMO.t+=Math.max(0,Math.min(.05,(now-last)/1000));
   if((DEMO.hit||realPadActive())&&DEMO.t>.5){DEMO.hit=false;stopDemo();_fri(now);return}
   DEMO.hit=false;
   if(DEMO.t>48||state!=='play'){stopDemo();_fri(now);return}
-  try{botThink(Math.min(.05,(now-last)/1000))}catch(e){}}
+  try{botThink(Math.max(0,Math.min(.05,(now-last)/1000)))}catch(e){}}
  _fri(now)}}
 {const _rni=render;render=function(){if(state==='intro'){drawIntro();return}_rni();
  if(DEMO.on&&state==='play'){ctx.save();ctx.setTransform(1,0,0,1,0,0);bars(34);ctx.globalAlpha=.9;T('DEMO PLAY',16,23,14,'#ffd36a','left');
@@ -3505,6 +3505,146 @@ function botThink(dt){
 {const _sg=saveGame;saveGame=function(i){if(DEMO.on)return'Not in the demo.';return _sg(i)}}
 /* the game starts with the intro */
 state='intro';
+
+/* ====================================================================
+   v16 TITLE - the intro's last shot IS the main menu now (like Devil May
+   Cry 5): the hero stands in front of the burning ruins under the HFH
+   emblem, and the menu sits across the screen with a glowing bar.
+   ==================================================================== */
+const TS2={cur:0,t:0,lmx:0,lmy:0,fromTitle:false,idle:0,msg:'',msgT:0};
+const isPC=()=>!!window.hhNative;
+function tItems(){const L=[['NEW GAME','Start a new adventure from the beginning.'],['CONTINUE','Pick a save file and keep playing where you left off.'],['TUTORIAL','Learn every move in the practice room. Monsters there cannot hurt you.'],['DIFFICULTY','Left / right to change. Harder modes have tougher, faster demons.'],['SETTINGS','Music, controller layout, touch controls and full screen.']];if(isPC())L.push(['EXIT','Close the game.']);return L}
+function tAct(i,dir){const it=tItems()[i];if(!it)return;const n=it[0];sfx(700,.06,'triangle',.06);
+ if(n==='NEW GAME'){reset();state='play'}
+ else if(n==='CONTINUE'){if([0,1,2].some(k=>saveInfo(k)))openFiles();else{TS2.msg='No saved games yet.';TS2.msgT=2}}
+ else if(n==='TUTORIAL'){startTutorial()}
+ else if(n==='DIFFICULTY'){difI=(difI+(dir||1)+4)%4;DIF=DIFS[difI]}
+ else if(n==='SETTINGS'){state='pause';pI=0;TS2.fromTitle=true}
+ else if(n==='EXIT'){try{window.close()}catch(e){}}}
+function titleTick(dt,I,J){TS2.t+=dt;if(TS2.msgT>0)TS2.msgT-=dt;
+ const n=tItems().length,ux=Math.abs(I.mx)>.6&&Math.abs(TS2.lmx)<=.6?Math.sign(I.mx):0,uy=Math.abs(I.my)>.6&&Math.abs(TS2.lmy)<=.6?Math.sign(I.my):0;TS2.lmx=I.mx;TS2.lmy=I.my;
+ if(TS2.t<.25)return;
+ if(uy){TS2.cur=(TS2.cur+uy+n)%n;sfx(500,.03,'square',.03)}
+ if(ux&&tItems()[TS2.cur][0]==='DIFFICULTY')tAct(TS2.cur,ux);
+ if(I.confirm||I.enter||J.confirm)tAct(TS2.cur,1)}
+function drawTitle2(){const u=TS2.t+20;ctx.save();ctx.setTransform(1,0,0,1,0,0);
+ ruins(u);introHero(W/2,H*.93,1.85,-Math.PI/2,'feet',u);embers(u+10,34,'rgba(255,120,70,A)',7);
+ if(INTRO.img&&INTRO.img.complete&&INTRO.img.naturalWidth){const s=170+Math.sin(u*1.5)*3;ctx.drawImage(INTRO.img,W/2-s/2,8+Math.sin(u*1.2)*2,s,s)}
+ chromeText('HELLFIRE HOLLOW',W/2,206,42);vignette(.55);
+ const L=tItems(),y0=258,gap=33;ctx.globalAlpha=Math.min(1,TS2.t*2.5);
+ L.forEach((it,i)=>{const y=y0+i*gap,on=i===TS2.cur;
+  if(on){const g=ctx.createLinearGradient(0,0,W,0);g.addColorStop(0,'rgba(0,150,170,0)');g.addColorStop(.2,'rgba(0,150,170,.55)');g.addColorStop(.8,'rgba(0,150,170,.55)');g.addColorStop(1,'rgba(0,150,170,0)');ctx.fillStyle=g;ctx.fillRect(0,y-22,W,30);
+   ctx.fillStyle='rgba(120,240,255,.7)';ctx.fillRect(W*.2,y-22,W*.6,1.5);ctx.fillRect(W*.2,y+6.5,W*.6,1.5)}
+  let txt=it[0];const dis=it[0]==='CONTINUE'&&![0,1,2].some(k=>saveInfo(k));
+  if(it[0]==='DIFFICULTY')txt='DIFFICULTY   ◀ '+DIF.n+' ▶';
+  T(txt,W/2,y,on?21:18,dis?'#6a6a78':on?'#8ff6ff':'#e8ecf4')});
+ const d=TS2.msgT>0?TS2.msg:L[TS2.cur][1];T(d,W/2,y0+L.length*gap+12,13,TS2.msgT>0?'#ffb0c0':'#d8dbe4');
+ ctx.globalAlpha=.7;T(hasPad[1]?'Player 2 controller ready: press any button on it to join':'2 PLAYERS: connect a second controller and press any button on it',W/2,H-10,10,'#b8b0c0');ctx.globalAlpha=1;
+ ctx.restore()}
+/* the title runs here (new menu), the demo still starts when nobody touches anything */
+{const _frt=frame;frame=function(now){
+ if(state==='title'){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;time+=dt;INP=readInputs();const I=INP[0],J=INP[1];
+  if(hasPad[1]&&PL.length<2&&J.any)joinP2();
+  if(TUT.go){TUT.go=false;startTutorial()}else if(FILES.req){FILES.req=0;openFiles()}else titleTick(dt,I,J);
+  if(I.any||J.any||Math.abs(I.mx)+Math.abs(I.my)>.3||DEMO.hit||realPadActive()){TS2.idle=0;DEMO.hit=false}else TS2.idle+=dt;
+  if(state==='title'&&TS2.idle>20){TS2.idle=0;startDemo()}
+  render();requestAnimationFrame(frame);return}
+ const was=state;_frt(now);
+ if(TS2.fromTitle&&was==='pause'&&state==='play'){state='title';TS2.fromTitle=false;TS2.t=0}
+ if(state!=='pause')TS2.fromTitle=false}}
+{const _rt2=render;render=function(){if(state==='title'){drawTitle2();return}_rt2()}}
+{const _ut3=uiTap;uiTap=function(x,y){if(state==='title'){const L=tItems();for(let i=0;i<L.length;i++){const yy=258+i*33;if(y>yy-24&&y<yy+9){if(TS2.cur===i||L[i][0]!=='DIFFICULTY'){TS2.cur=i;if(L[i][0]==='DIFFICULTY')tAct(i,x<W/2?-1:1);else tAct(i,1)}else TS2.cur=i;return}}return}_ut3(x,y)}}
+/* after the intro, start on the menu with NEW GAME (or CONTINUE when there is a save) selected */
+try{TS2.cur=[0,1,2].some(k=>saveInfo(k))?1:0}catch(e){}
+
+/* ====================================================================
+   v16 COMPANION - leave the hero alone and he notices: he turns to you,
+   talks, and you can answer (3 choices). Take a break and he sits down
+   too; ignore him and he wanders, practises, whistles and sits.
+   His lines know your run (kills, realm, orbs, weapon, style, time).
+   ==================================================================== */
+const COMP={idle:0,st:'none',say:null,opts:null,optT:0,tgt:null,next:0,sitT:0,w:0,act:'',prevShoot:false,c:-1,lastLine:''};
+const pickL=a=>{let s;do{s=a[Math.floor(Math.random()*a.length)]}while(a.length>1&&s===COMP.lastLine);COMP.lastLine=s;return s};
+const CL={
+ ask:["Hey... you still there?","Yo, partner. You fall asleep on me?","Hello? The demons won't slay themselves.","...Is this thing on?","You went quiet. Everything okay out there?"],
+ here:["Good. Thought I lost you.","There you are. Let's make some noise.","Then let's move. I'm getting rusty.","Alright! Back to business."],
+ brk:["Fine by me. I'll take five too.","Go on. I'll keep the seat warm.","Break time. Wake me if something explodes.","Sure. Even demon hunters need a breather."],
+ sit:["Nice and quiet.","*yawns*","My feet hurt. Demons don't take breaks, but I do.","Still here. Just so you know.","I could get used to this.","*hums a song from the ocarina*"],
+ alone:["Guess I'm talking to myself...","Fine. I'll look around.","Hm. Nobody home."],
+ wander:["Hm. What's this?","Practice makes perfect.","*whistles*","These ruins are older than they look.","I swear that wall just moved."],
+ back:["Back to it!","Oh! You're back.","Finally. Let's go!","There you are. Where were we?"],
+ danger:["Uh, partner? We've got company!","Hey! Wake up! Demons!","A little help here?!"],
+ lore:["I don't remember much before the Hollow. Just fire. And a voice.","Blue fire, red fire... the Hollow burns every color.","Someday I'll find out who built these ruins.","If we ever reach the open world, bring snacks.","Tip: press the skill again when the ring flashes gold. Trust me.","Golden statues love red orbs. So do I, honestly."]};
+const WOP={Sword:"Simple, sharp, never lets me down.",Greatsword:"Heavy. Every swing feels like an earthquake.",'Twin Blades':"Two blades, twice the style.",Spear:"Long reach. They never see it coming.",Scythe:"A little dramatic? Maybe. Effective? Definitely."};
+function compFact(q){const P=q.P,wt=wtype(q.WP||WP),h=new Date().getHours(),m=String(new Date().getMinutes()).padStart(2,'0');
+ const area=q.room&&q.room.th!=null?['the Whispering Woods','the Sunken Ruins','the Violet Crypt','the Hellfire Depths'][q.room.th]||'this place':'this place';
+ const L=[`You've cut down ${q.kills||0} demons so far. Not bad.`,`Realm ${realm}. ${area[0].toUpperCase()+area.slice(1)} gives me the creeps.`,`${q.orbs||0} red orbs. That golden statue sells better skills, you know.`,`This ${q.WP?q.WP.name:wt}? ${WOP[wt]||'It works.'}`,
+  `It's ${((h+11)%12)+1}:${m} where you are. ${h>=22||h<6?"Shouldn't you be asleep?":'Plenty of time to fight.'}`,`${Math.ceil(P.hp/2)} hearts left. ${P.hp<P.max/2?"Let's find some health soon.":"I'm feeling good."}`,pickL(CL.lore),pickL(CL.lore)];
+ return L[Math.floor(Math.random()*L.length)]}
+function say(txt,dur){COMP.say={txt,t:0,dur:dur||Math.max(2.6,txt.length*.07+1.4)}}
+function compOpts(){COMP.opts=["I'm here!","Taking a break.","Tell me something."];COMP.optT=0}
+function compChoose(i,q){COMP.opts=null;
+ if(i===0){say(pickL(CL.here));COMP.st='none';COMP.idle=0}
+ else if(i===1){say(pickL(CL.brk));COMP.st='sit';COMP.sitT=0;COMP.next=14}
+ else{say(compFact(q),4.2);COMP.st='ask2';COMP.next=4.4}}
+function compLive(q){return enemies.filter(e=>!e.dead&&e.st!=='spawn').length}
+/* the activity pose (sit / wave / talk / yawn) blended over the normal pose */
+{const _bp=buildPose;buildPose=function(q,rg,ov){let ps=_bp(q,rg,ov);const P=q.P;if(!P||!P.cw||P.cw<.01||sk)return ps;const a=clonePs(ps),t=time;
+ if(P.cact==='sit'){a.hip=[-8,0,15];a.fR=[22,8,3];a.fL=[24,-9,3];a.lean=-.16;a.twist=0;a.roll=0;a.hp=.12+Math.sin(t*.7)*.03;a.hy=Math.sin(t*.3)*.3;
+  if(!a.twin)a.wR=hv(-4,80,.5,-120,38);a.wL=hv(-25,-35,.75);a.sqy=1}
+ else if(P.cact==='wave'){a.wL=hv(-70,62+Math.sin(t*11)*16,.95);a.hy=0;a.hp=-.05}
+ else if(P.cact==='talk'){a.hy=Math.sin(t*2.2)*.12;a.hp=Math.sin(t*3.1)*.04;a.wL=hv(-40,-10+Math.sin(t*4)*10,.7)}
+ else if(P.cact==='yawn'){a.wL=hv(-30,85,.95);a.hp=-.22;a.lean=-.05}
+ return blendPs(ps,a,P.cw)}}
+/* main brain: runs inside the hero's update */
+{const _plc=player;player=function(dt,inp){
+ const q=cur;if(COMP.off||!q||q.i||PL.length>1||(typeof TUT!=='undefined'&&TUT.on)||(typeof DEMO!=='undefined'&&DEMO.on)||!inp){if(q&&q.P)q.P.cw=Math.max(0,(q.P.cw||0)-dt*3);return _plc(dt,inp)}
+ const real=Math.hypot(inp.mx,inp.my)>.25||inp.atk||inp.jump||inp.dash||inp.shoot||inp.r1||inp.sk||inp.taunt||inp.next||inp.prev||inp.dt||inp.sel>=0;
+ /* answering: X / A, Circle / B, Square / X  -  or 1 2 3  -  or tap */
+ if(COMP.opts){let c=-1;if(COMP.c>=0){c=COMP.c;COMP.c=-1}else if(inp.jump)c=0;else if(inp.dash)c=1;else if(inp.shoot&&!COMP.prevShoot)c=2;COMP.prevShoot=!!inp.shoot;
+  if(inp.sel>=0&&inp.sel<3)c=inp.sel;
+  if(c>=0){compChoose(c,q);inp=Object.assign({},inp,{jump:false,dash:false,shoot:false,sel:-1,atk:false});sfx(800,.05,'triangle',.05)}
+  else{COMP.optT+=dt;inp=Object.assign({},inp,{jump:false,dash:false,shoot:false,sel:-1});
+   if(COMP.optT>14){COMP.opts=null;say(pickL(CL.alone));COMP.st='wander';COMP.next=3;COMP.tgt=null}}
+  if(Math.hypot(inp.mx,inp.my)>.25){COMP.opts=null;COMP.st='none';COMP.idle=0}}
+ else if(real){if(COMP.st==='sit'||COMP.st==='wander')say(pickL(CL.back),2);if(COMP.st!=='none'){COMP.st='none'}COMP.idle=0;COMP.prevShoot=!!inp.shoot}
+ else COMP.idle+=dt;
+ const P=q.P;let want=0,act='';
+ const busy=sk||P.dead||state!=='play'||(WP&&WP.oc&&P.ocN);
+ if(!busy&&!COMP.opts){
+  const live=COMP.st!=='none'||COMP.idle>18?compLive(q):0;
+  if(COMP.st==='none'&&COMP.idle>22){if(live){if(COMP.idle>26&&!COMP.dz){say(pickL(CL.danger));COMP.dz=1}}else{COMP.st='ask';COMP.dz=0;say(pickL(CL.ask),3);compOpts()}}
+  if(COMP.st!=='none'&&live&&COMP.st!=='ask'){say(pickL(CL.danger));COMP.st='none';COMP.idle=10}
+  if(COMP.st==='ask2'){COMP.next-=dt;if(COMP.next<=0){COMP.st='ask';compOpts()}}
+  if(COMP.st==='sit'){P.fx=.8;P.fy=.6;want=1;act=COMP.sitT>40&&Math.sin(time*.4)>.97?'yawn':'sit';COMP.sitT+=dt;COMP.next-=dt;if(COMP.next<=0){COMP.next=16+Math.random()*10;say(pickL(CL.sit))}}
+  if(COMP.st==='wander'){COMP.next-=dt;COMP.sitT+=dt;
+   if(COMP.sitT>45){COMP.st='sit';COMP.sitT=0;say("I'm sitting down. Wake me when you're back.")}
+   else{if(!COMP.tgt||COMP.next<=0){const a=Math.random()*6.283;COMP.tgt={x:clamp(P.x+Math.cos(a)*rnd(90,260),A.x1+60,A.x2-60),y:clamp(P.y+Math.sin(a)*rnd(50,140),A.y1+50,A.y2-50),wait:rnd(1.5,4),mode:Math.random()};COMP.next=8;if(Math.random()<.45)say(pickL(CL.wander))}
+    const dx=COMP.tgt.x-P.x,dy=COMP.tgt.y-P.y,d=Math.hypot(dx,dy);
+    if(d>14){inp=Object.assign({},inp,{mx:dx/d*.55,my:dy/d*.55})}
+    else{COMP.tgt.wait-=dt;if(COMP.tgt.mode<.3&&Math.sin(time*7)>.92)inp=Object.assign({},inp,{atk:true});else if(COMP.tgt.mode>.8){want=1;act='wave';P.fx=0;P.fy=1}if(COMP.tgt.wait<=0)COMP.tgt=null}}}}
+ if((COMP.say&&COMP.say.t<COMP.say.dur)||COMP.opts){if(!act&&COMP.st!=='wander'){want=Math.max(want,.9);act=act||'talk';if(COMP.st!=='sit'){P.fx=0;P.fy=1}}}
+ if(want>0)P.cact=act;P.cw=(P.cw||0)+((want>0?1:0)-(P.cw||0))*Math.min(1,dt*(want>0?3:6));
+ if(COMP.st==='sit'&&!busy){inp=Object.assign({},inp,{mx:0,my:0})}
+ if(COMP.say){COMP.say.t+=dt;const n=Math.floor(COMP.say.t*38);if(n>(COMP.say.n||0)&&n<=COMP.say.txt.length&&n%2===0)sfx(520+(n%5)*40,.02,'square',.012);COMP.say.n=n;if(COMP.say.t>COMP.say.dur+.4)COMP.say=null}
+ _plc(dt,inp);
+ if(COMP.st==='sit'&&!busy){P.lx=0;P.ly=0}}}
+/* keyboard 1 2 3 and touch taps choose answers */
+{const _kbc=kbInput;kbInput=function(){const I=_kbc();if(COMP.opts&&state==='play'){for(let n=1;n<=3;n++)if(pr['Digit'+n]){COMP.c=n-1;I.sel=-1}}return I}}
+{const _trc=touchRead;touchRead=function(I){const tap=TC.tap,tx=TC.tapX,ty=TC.tapY;_trc(I);if(COMP.opts&&tap&&state==='play'){for(let i=0;i<3;i++){const x=W/2+(i-1)*240;if(Math.abs(tx-x)<112&&Math.abs(ty-446)<24){COMP.c=i}}}}}
+/* speech bubble + answers */
+function wrapLines(s,max){const w=s.split(' '),L=[];let l='';for(const x of w){if((l+' '+x).trim().length>max&&l){L.push(l);l=x}else l=(l+' '+x).trim()}if(l)L.push(l);return L}
+function drawComp(){if(state!=='play'||PL.length>1)return;const q=PL[0];if(!q||!q.room)return;
+ if(COMP.say){const P=q.P,p=pj(P.x,P.y),k=p.s,hx=p.x,hy=p.y-(P.z+112)*k-(P.cact==='sit'&&P.cw>.5?-28*k:0);
+  const shown=COMP.say.txt.slice(0,Math.floor(COMP.say.t*38)),L=wrapLines(COMP.say.txt,30),Ls=wrapLines(shown,30),w=Math.min(330,Math.max(...L.map(s=>s.length))*8.6+28),h=L.length*18+18;
+  const bx=clamp(hx-w/2,8,W-w-8),by=Math.max(46,hy-h-20),al=Math.min(1,COMP.say.t*6,(COMP.say.dur+.4-COMP.say.t)*3);
+  ctx.save();ctx.globalAlpha=al;ctx.fillStyle='rgba(250,248,252,.95)';tRR(bx,by,w,h,12);ctx.fill();ctx.strokeStyle='#1a0a14';ctx.lineWidth=2.5;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(clamp(hx,bx+16,bx+w-16)-8,by+h-1);ctx.lineTo(clamp(hx,bx+16,bx+w-16)+8,by+h-1);ctx.lineTo(hx,Math.min(hy-4,by+h+16));ctx.closePath();ctx.fillStyle='rgba(250,248,252,.95)';ctx.fill();
+  ctx.font='bold 14px '+F;ctx.textAlign='left';ctx.fillStyle='#1a0a14';Ls.forEach((s,i)=>ctx.fillText(s,bx+14,by+24+i*18));ctx.restore()}
+ if(COMP.opts){const dk=typeof tutDev==='function'?tutDev():'kb',G=PADL[padKind||'xbox']||PADL.xbox,keys=dk==='pad'?[G[0],G[1],G[2]]:dk==='kb'?['1','2','3']:['TAP','TAP','TAP'];
+  ctx.save();for(let i=0;i<3;i++){const x=W/2+(i-1)*240,y=446;ctx.fillStyle='rgba(10,6,14,.85)';tRR(x-112,y-22,224,44,10);ctx.fill();ctx.strokeStyle='#8ff6ff';ctx.lineWidth=2;ctx.stroke();
+   ctx.fillStyle='#8ff6ff';ctx.beginPath();ctx.arc(x-88,y,14,0,7);ctx.fill();T(keys[i],x-88,y+5,keys[i].length>1?10:15,'#0a0610');T(COMP.opts[i],x+12,y+5,14,'#fff')}ctx.restore()}}
+{const _rc=render;render=function(){_rc();try{drawComp()}catch(e){}}}
 
 /* ====================================================================
    v11 SAFETY NET - one glitch can never freeze or black out the game again.
@@ -3547,7 +3687,7 @@ function glitch(where,e){
   try{for(const q of PL){q.sk=null;q.P.sk=null;q.P.hq=[];q.P.swing=0;q.P.dashT=0;q.P.tauntT=0;q.P.lock=null}sk=null;
    for(const nm of['enemies','ebul','pbul','parts','cuts','rings','trail','ghosts','fts'])try{eval(nm).length=0}catch(_){}hitstop=0;flash=0;invT=0;fade=0}catch(_){}
   }}
-{const _st=step;step=function(dt){try{_st(dt);
+{const _st=step;step=function(dt){try{if(!(dt>=0))dt=0;_st(dt);if(fade>1)fade=1;
   const p=PL[0]&&PL[0].P;if(p&&isFinite(p.x+p.y)){GLT.gx=p.x;GLT.gy=p.y}
   for(const q of PL)if(!finiteN(q.P.x)||!finiteN(q.P.y)||!finiteN(q.P.z)||!finiteN(q.cam)){heal();break}
   if((GLT.t=(GLT.t+1)%20)===0){let bad=false;
@@ -3587,7 +3727,7 @@ cv.addEventListener('click',e=>{cv.focus();if(performance.now()-TC.lt<700)return
 reset();
 let last=performance.now(),lastMx=0;
 function frame(now){
- const dt=Math.min(.05,(now-last)/1000);last=now;
+ const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
  INP=readInputs();const I=INP[0],J=INP[1];
  if(state==='ending'){endingT+=dt;if(I.confirm||I.pause||J.confirm){state='creator';forgeCursor=0;}render();requestAnimationFrame(frame);return}
  if(state==='creator'){const stepLook=(dir)=>{const key=['hair','skin','eyes'][forgeCursor%3],n=LOOKS[key].length;heroLook[key]=(heroLook[key]+dir+n)%n};if(Math.abs(I.mx)>.6&&Math.abs(lastMx)<=.6)heroClass=(heroClass+(I.mx>0?1:4))%5;if(Math.abs(I.my)>.6&&Math.abs(lMy)<=.6)forgeCursor=(forgeCursor+(I.my>0?1:2))%3;if(I.atk||I.dash){stepLook(I.mx<0?-1:1)}if(I.confirm||I.pause||J.confirm){forgeApply();campaignMode='openworld';realm=4;newRealm();state='openworldIntro';}lastMx=I.mx;lMx=I.mx;lMy=I.my;render();requestAnimationFrame(frame);return}
