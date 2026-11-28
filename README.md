@@ -4,6 +4,12 @@ This project wraps the Hellfire Hollow game (one HTML file, art included) in a s
 
 What the app does: full screen, locked to landscape, screen stays awake, touch controls appear when you touch the screen, PlayStation/Xbox controllers work. The Back button or swipe pauses the game while you play and only leaves from the title screen, so an edge swipe next to the on-screen stick will not close it.
 
+## Controls added in v10
+
+- **Taunt**: `T` on the keyboard, `Select` (or the right-stick click) on a controller, or the yellow **TAUNT** button on the touch screen. It plays a showy pose and raises your style rank. Repeating it fast gives less each time, and you are not protected while you do it.
+- **Every weapon has its own move set.** Sword: two quick cuts and a spin. Greatsword: overhead chop, wide sweep, ground slam. Twin Blades: fast flicks and a cross slash. Spear: long thrusts and a charging impale. Scythe: wide reaping arcs and a whirlwind.
+- **Rift Cut**: tap for a small cut in your weapon's style. Press it again at the golden moment for the big one, where the hero streaks through every enemy and cuts them as he goes.
+
 ## Install and update
 
 Every push to `main` builds a new APK automatically (about 2 minutes). When it finishes:
