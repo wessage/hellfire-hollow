@@ -4,6 +4,10 @@ This project wraps the Hellfire Hollow game (one HTML file, art included) in a s
 
 What the app does: full screen, locked to landscape, screen stays awake, touch controls appear when you touch the screen, PlayStation/Xbox controllers work. The Back button or swipe pauses the game while you play and only leaves from the title screen, so an edge swipe next to the on-screen stick will not close it.
 
+## Saving (v14)
+
+Like Ocarina of Time: open the menu (D-pad up / Tab / MENU), press **Circle / B** (Shift on a keyboard, or the SAVE button on touch) and choose FILE 1, 2 or 3. Your realm, the rooms you cleared, weapons, red orbs, hearts and skills are saved. On the title screen choose **CONTINUE** (Square / X on a controller, C on a keyboard, or tap it) to pick a file and keep playing. Erase a file there with Triangle / Y (Delete on a keyboard). Close the menu with Options / Start or Tab.
+
 ## Windows PC version
 
 Every push also builds `Hellfire-Hollow.exe` and puts it on the same Releases page next to the APK. It is a single file: no install. Double-click it and the game opens full screen.
