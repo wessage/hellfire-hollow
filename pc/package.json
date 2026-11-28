@@ -14,9 +14,46 @@
   "build": {
     "appId": "com.hellfirehollow.game",
     "productName": "Hellfire Hollow",
-    "directories": { "output": "dist" },
-    "files": ["main.js", "icon.ico", "game/**"],
-    "win": { "target": [{ "target": "portable", "arch": ["x64"] }], "icon": "icon.ico" },
-    "portable": { "artifactName": "Hellfire-Hollow.exe" }
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "icon.ico",
+      "game/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.ico"
+    },
+    "portable": {
+      "artifactName": "Hellfire-Hollow.exe"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Hellfire Hollow",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Hellfire-Hollow-Setup.exe",
+      "installerIcon": "icon.ico",
+      "uninstallerIcon": "icon.ico"
+    }
   }
 }

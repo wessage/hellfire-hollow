@@ -10,12 +10,21 @@ Like Ocarina of Time: open the menu (D-pad up / Tab / MENU), press **Circle / B*
 
 ## Windows PC version
 
-Every push also builds `Hellfire-Hollow.exe` and puts it on the same Releases page next to the APK. It is a single file: no install. Double-click it and the game opens full screen.
+The Releases page has two Windows files:
+
+- **Hellfire-Hollow-Setup.exe** (recommended): installs the game with a desktop and Start menu shortcut. To update, download the newest Setup and run it; it replaces the old version and keeps your saves.
+- **Hellfire-Hollow.exe**: the no-install version. Replace the file to update.
+
+Both keep saves in `%APPDATA%\Hellfire Hollow\saves.json` (outside the .exe), so updating never loses progress. Back that file up to keep a copy of your saves.
 
 - F11 switches between full screen and a window. Alt+F4 quits.
-- Keyboard, mouse-free play, and USB / Bluetooth PlayStation, Xbox or Switch controllers all work.
-- Your bought skills, hearts and settings are saved on that PC.
-- The file is not signed, so the first time Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**.
+- Keyboard and USB / Bluetooth PlayStation, Xbox or Switch controllers work.
+- The files are not signed, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**.
+
+## Added in v15
+
+- **Intro cinematic** when the game opens (any button skips it).
+- **Demo play**: leave the title screen alone for 20 seconds and the game plays itself. Any button stops it.
 
 ## Added in v13
 
