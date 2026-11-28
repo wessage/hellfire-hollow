@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs>
+ <radialGradient id="bg" cx="50%" cy="58%" r="70%"><stop offset="0" stop-color="#4a0a18"/><stop offset=".45" stop-color="#1c0410"/><stop offset="1" stop-color="#050208"/></radialGradient>
+ <radialGradient id="bgb" cx="50%" cy="45%" r="45%"><stop offset="0" stop-color="#1a4cff" stop-opacity=".35"/><stop offset="1" stop-color="#1a4cff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2fdff"/><stop offset=".18" stop-color="#8fe1ff"/><stop offset=".55" stop-color="#2f8cff"/><stop offset="1" stop-color="#0c2b9c"/></linearGradient>
+ <linearGradient id="blueEdge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#bff3ff" stop-opacity=".9"/><stop offset=".5" stop-color="#bff3ff" stop-opacity="0"/><stop offset="1" stop-color="#6ab8ff" stop-opacity=".5"/></linearGradient>
+ <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd0a0"/><stop offset=".25" stop-color="#ff6a3a"/><stop offset=".65" stop-color="#e4141f"/><stop offset="1" stop-color="#6a0612"/></linearGradient>
+ <radialGradient id="core" cx="50%" cy="70%" r="60%"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#fff2a0"/><stop offset=".75" stop-color="#ffc21a"/><stop offset="1" stop-color="#ff7a12"/></radialGradient>
+ <linearGradient id="txt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8fe8ff"/><stop offset=".3" stop-color="#3a8cff"/><stop offset=".5" stop-color="#ff3b2a"/><stop offset=".7" stop-color="#3a8cff"/><stop offset="1" stop-color="#8fe8ff"/></linearGradient>
+ <linearGradient id="txtv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".85"/><stop offset=".45" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+ <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="26"/></filter>
+ <filter id="glow2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="10"/></filter>
+</defs><rect width="1024" height="1024" fill="url(#bg)"/><rect width="1024" height="1024" fill="url(#bgb)"/></svg>
