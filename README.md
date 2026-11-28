@@ -21,6 +21,14 @@ Both keep saves in `%APPDATA%\Hellfire Hollow\saves.json` (outside the .exe), so
 - Keyboard and USB / Bluetooth PlayStation, Xbox or Switch controllers work.
 - The files are not signed, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**.
 
+## Added in v18
+- **Sol plays on his own.** With no second controller, your brother Sol joins as an AI partner (title menu: SOL ◀ AI PARTNER / OFF ▶). He notices nobody is holding his controller and enjoys his freedom.
+- He picks targets (protecting Ryn first), combos, uses skills, lands perfect Rift Cuts, shoots flyers, and dodges telegraphed attacks and bullets.
+- He steers around walls and blocks instead of walking into them, gets unstuck by himself, and follows you from room to room.
+- He equips his best weapon, opens chests you walk past, and buys his own heart containers and gold orbs at the statue with his own red orbs.
+- If he goes down he gets back up after a few seconds. Plug in a real second controller and a person takes over; unplug it and Sol is free again.
+- Enemies no longer walk into walls and blocks either.
+
 ## Added in v17
 
 - **The story**: three brothers fell into the Hollow. **Ryn** (player 1, blue) and **Sol** (player 2, orange) woke up. **Vesper**, the dark-haired eldest, never did. The figure in the intro is Vesper.
