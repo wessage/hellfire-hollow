@@ -21,6 +21,16 @@ Both keep saves in `%APPDATA%\Hellfire Hollow\saves.json` (outside the .exe), so
 - Keyboard and USB / Bluetooth PlayStation, Xbox or Switch controllers work.
 - The files are not signed, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**.
 
+## Added in v21: OVERDRIVE
+- **Kill-cam.** The final blow on a boss freezes the frame, flashes an anime impact frame, zooms in, drops cinema bars and slams **DEMON SLAIN** while time crawls. Finishing a room with a kill gets a short slow-motion beat and **CLEARED**.
+- **Perfect Dodge → WITCH TIME.** Dash through a bullet, a telegraphed boss attack or a lunging demon at the last moment: the world turns cold and grey, a clock ring appears, and enemies, their bullets and hazards slow to about a fifth of their speed for over two seconds while you keep full speed. It recharges after a few seconds.
+- **Inferno Surge.** Triggering Demon Surge now sets your hero on fire: a shockwave throws nearby demons back, a roar and a burning aura with rising embers stay for the whole Surge.
+- **Soul shatter.** Demons burst into glowing shards that fly, spin and bounce on the floor (bosses explode into dozens).
+- **Battle drums.** An adaptive drum layer (kick, snare, hats, boss toms) plays under the music in fights and gets heavier as your style rank climbs. Rank-ups to A, S, SS and SSS play a power chord.
+- **Atmosphere.** Lightning storms with thunder in the Violet Crypt and Hellfire Hollow, drifting embers, a film vignette, and a heartbeat with a red pulse when your health is low.
+- **New 3D model: the Ember Drake** is now a full dragon: beating membrane wings with glowing veins, an S-curved neck, horned head with a hinged jaw, a belly that glows before it breathes, a roaring fire cone, and a swaying spiked tail.
+- If your system asks for reduced motion, the impact frames, zooms and lightning flashes are turned off.
+
 ## Added in v20
 - **Vesper fix.** He now waits behind exactly one tune door, and only in the last realm (realm 3); Ryn senses him when that realm starts. Other tune doors give normal hidden guardians. His room always holds him, never a different boss, until you beat him once. His health bar and speech can no longer get stuck on screen.
 - **New 3D model: the Horned Tyrant** is now a full demon lord (hooves, armored chest, wings, tail, claws, curved horns, glowing eyes) instead of round blobs.
