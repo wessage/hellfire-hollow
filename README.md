@@ -21,6 +21,15 @@ Both keep saves in `%APPDATA%\Hellfire Hollow\saves.json` (outside the .exe), so
 - Keyboard and USB / Bluetooth PlayStation, Xbox or Switch controllers work.
 - The files are not signed, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**.
 
+## Added in v17
+
+- **The story**: three brothers fell into the Hollow. **Ryn** (player 1, blue) and **Sol** (player 2, orange) woke up. **Vesper**, the dark-haired eldest, never did. The figure in the intro is Vesper.
+- **Find Vesper**: he waits behind a tune door, in a secret guardian room. Duel him (teleports, dashing slashes, rift circles, parries, spirit swords in phase 2). Win and he talks, leaves you the legendary blade **Duskfang**, and disappears... "Find me at the bottom of the Hollow."
+- **The brothers react to the game** (getting hit, low health, triple kills, S rank, bosses, chests, secrets, new realms, healing, a brother going down) and, with two players in the same room, **talk to each other** between fights.
+- **D-pad answers the hero's questions**: left = first answer, down = middle, right = last. The D-pad no longer moves the hero (up still opens the menu).
+- **Sharper look**: every coat, body and limb part is now shaded with light and shadow instead of flat colour.
+- Fixed: hero speech bubbles were replacing the floating damage numbers.
+
 ## Added in v16
 
 - **New main menu**: after the intro the title shot itself is the menu (like Devil May Cry 5): NEW GAME, CONTINUE, TUTORIAL, DIFFICULTY, SETTINGS (and EXIT on PC). The demo still starts after 20 seconds of no input.
