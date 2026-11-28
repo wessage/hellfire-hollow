@@ -83,6 +83,8 @@ canvas{display:block;width:min(100vw,177.78vh);margin:0 auto;border:0;border-rad
  const S=Storage.prototype,si=S.setItem,ri=S.removeItem;
  S.setItem=function(k,v){si.call(this,k,v);try{if(this===window.localStorage)N.save(String(k),String(v))}catch(e){}};
  S.removeItem=function(k){ri.call(this,k);try{if(this===window.localStorage)N.del(String(k))}catch(e){}};
+ /* saves made before this version are copied to the file too */
+ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&!(k in d))try{N.save(k,localStorage.getItem(k))}catch(e){}}
 }catch(e){}})();
 </script>
 <script>
