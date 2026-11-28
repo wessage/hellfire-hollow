@@ -2870,9 +2870,11 @@ function wyrmBody(e,dt){wyrmChain(e,dt);if(e.hide)return;const N=e.seg.length,bs
   for(let i=1;i<N;i++){const s=e.seg[i],r=(19-i*.9)*bs*.8+p.r,dx=p.x-s.x,dy=p.y-s.y,dd=Math.hypot(dx,dy);if(dd<r&&dd>.01){p.x=s.x+dx/dd*r;p.y=s.y+dy/dd*r}}}}
 function wyrmChain(e,dt){
  const N=13,bs=bsz(e),L=17*bs;
+ /* the head may be drawn before its first AI update: give it a facing so the body can be laid out */
+ if(typeof e.yw!=='number'||!isFinite(e.yw)){const T=tgt(e);e.yw=Math.atan2(T.y-e.y,T.x-e.x);if(!isFinite(e.yw))e.yw=Math.PI}
  const lay=()=>{const a=e.yw+Math.PI;e.seg=[];let x=e.x,y=e.y,ang=a;for(let i=0;i<N;i++){ang+=Math.sin(i*.9)*.35;x+=Math.cos(ang)*L;y+=Math.sin(ang)*L;
    if(x<A.x1+20||x>A.x2-20){ang=Math.PI-ang;x=clamp(x,A.x1+20,A.x2-20)}if(y<A.y1+20||y>A.y2-20){ang=-ang;y=clamp(y,A.y1+20,A.y2-20)}e.seg.push({x,y})}};
- if(!e.seg||e.seg.length!==N)lay();
+ if(!e.seg||e.seg.length!==N||e.seg.some(p=>!isFinite(p.x)||!isFinite(p.y)))lay();
  if(e.hide){lay();e.hid3=1;return}
  if(e.hid3){e.hid3=0;e.emT=0}
  if(dt)e.emT=Math.min(1,(e.emT===undefined?1:e.emT)+dt*1.8);
