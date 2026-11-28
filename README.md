@@ -4,6 +4,12 @@ This project wraps the Hellfire Hollow game (one HTML file, art included) in a s
 
 What the app does: full screen, locked to landscape, screen stays awake, touch controls appear when you touch the screen, PlayStation/Xbox controllers work. The Back button or swipe pauses the game while you play and only leaves from the title screen, so an edge swipe next to the on-screen stick will not close it.
 
+## Added in v12
+
+- **Ocarina lessons in the tutorial**: switch to the Spirit Ocarina, play notes, open a tune door by playing the 5 notes shown above its stone tablet, then walk into the portal it opens. In the realms, tune tablets sit on top of platforms, so climb up first. You can't walk while playing, so switch back to a weapon to move.
+- **3D bosses**: the Hollow Wyrm, Web Weaver and Stone Colossus are now built from lit 3D parts that turn to face you.
+- **Wyrm fixed**: its body is a real chain that can no longer come apart. After it burrows or lunges, the body forms again behind its head, and the body is solid, so it pushes you away.
+
 ## Added in v11
 
 - **Tutorial / practice room**: press `H` on the title screen (keyboard), the top face button (`Triangle` / `Y` / `X` on Switch) on a controller, or tap the TUTORIAL box on the touch screen. It is also the last item in the pause menu. You get a room with monsters that cannot hurt you and 15 short lessons. The prompts show the real button names for what you are using right now: the on-screen buttons glow on touch, PlayStation or Xbox or Switch button names on a controller, and key names on a keyboard. Skip a lesson with `N`, the left-stick click, or the SKIP button.
