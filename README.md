@@ -4,6 +4,15 @@ This project wraps the Hellfire Hollow game (one HTML file, art included) in a s
 
 What the app does: full screen, locked to landscape, screen stays awake, touch controls appear when you touch the screen, PlayStation/Xbox controllers work. The Back button or swipe pauses the game while you play and only leaves from the title screen, so an edge swipe next to the on-screen stick will not close it.
 
+## Windows PC version
+
+Every push also builds `Hellfire-Hollow.exe` and puts it on the same Releases page next to the APK. It is a single file: no install. Double-click it and the game opens full screen.
+
+- F11 switches between full screen and a window. Alt+F4 quits.
+- Keyboard, mouse-free play, and USB / Bluetooth PlayStation, Xbox or Switch controllers all work.
+- Your bought skills, hearts and settings are saved on that PC.
+- The file is not signed, so the first time Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**.
+
 ## Added in v13
 
 - **Menu (D-pad UP on a controller, Tab on a keyboard, MENU button on touch).** Four pages on a box that turns in 3D like Ocarina of Time's pause screen. Turn it with L1 / R1 or left / right (Q / E on a keyboard), choose with X / A (Enter), back with Circle / B (Shift), close with Options / Start or Tab.
