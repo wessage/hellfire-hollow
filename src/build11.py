@@ -3,7 +3,7 @@ html=open('base-v9.html',encoding='utf-8').read()
 marker='/* ---------- main loop ---------- */'
 assert html.count(marker)==1
 parts=[]
-for f in ['rig.js','rig2.js','rig3.js','rig4.js','combat.js','v11.js','tut.js','boss3d.js','v13.js','menu.js','save.js','emblem.js','intro.js','title2.js','companion.js','brothers.js','solai.js','v20.js','v21.js','safe.js']:
+for f in ['rig.js','rig2.js','rig3.js','rig4.js','combat.js','v11.js','tut.js','boss3d.js','v13.js','menu.js','save.js','emblem.js','intro.js','title2.js','companion.js','brothers.js','solai.js','v20.js','v21.js','v22.js','safe.js']:
     try: parts.append(open(f,encoding='utf-8').read())
     except FileNotFoundError: pass
 layer='\n'.join(parts)+'\n'

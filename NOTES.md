@@ -28,7 +28,7 @@ A single-file HTML5 canvas action game: DMC-style combat with Zelda Ocarina-styl
 
 ```
 rig.js rig2.js rig3.js rig4.js combat.js v11.js tut.js boss3d.js v13.js menu.js save.js
-emblem.js intro.js title2.js companion.js brothers.js solai.js v20.js v21.js safe.js
+emblem.js intro.js title2.js companion.js brothers.js solai.js v20.js v21.js v22.js safe.js
 ```
 
 **The override pattern used everywhere:**
@@ -97,6 +97,7 @@ emblem.js intro.js title2.js companion.js brothers.js solai.js v20.js v21.js saf
 | Brothers' lines and banter, Vesper (AI, fight, farewell) | `brothers.js`. Vesper only appears in realm 3, behind one tune door marked `secRoom.vesper`. |
 | Sol AI | `solai.js` (details below) |
 | Cinematics (kill-cam, slow motion, zoom, letterbox, impact frames), Witch Time, Inferno Surge, soul shards, battle drums, storms, heartbeat, 3D Ember Drake | `v21.js` (`OD` state, `odCine({slow,dur,zoom,lb,at,imp,lines,card})`) |
+| Gauntlet mode (`GA`, `gaStart`, `gaWave`), boss enrage (`e.enr`), 3D Watcher and Hollow Duelist | `v22.js` |
 
 **Sol AI (`solai.js`):**
 - Fighting and dodging hazards.
@@ -109,13 +110,13 @@ emblem.js intro.js title2.js companion.js brothers.js solai.js v20.js v21.js saf
 
 - More bosses: add a `BK` entry, attacks in an `atkK` wrapper, movement in a `kindMove` wrapper, and a model in `B3D.kind`. See `v20.js` for a full example.
 - More weapon types: add to `WT`, map in `wtype()`, then add a model in a `drawWeaponModel` wrapper.
-- Upgrade the remaining flat bosses (Watcher `eye`, Hollow Duelist `knight`) to `B3D` models.
 - Trigger a cinematic beat from anywhere with `odCine({...})`. The step wrapper scales `dt` by `OD.ts`, but hit-stop always runs in real time.
 
 ## Testing
 
 - **Node tests:** `node test10.js check11.js` and `node smoke8.js check11.js` run the game in a fake canvas. Every boss type and attack, the tutorial, combos and structures are covered.
 - **Browser tests:** the Playwright scripts (`climbtest.js`, `vestest20.js`, `exptest.js`) load the built HTML in Chromium.
+- `smoke8.js` has a rare flake (about 1 run in 8, also on v20): a hit-stop can freeze the secret room during its 5-frame chest check.
 - Tests skip the intro with `state='title';TS2.t=1;COMP.off=true;`. Set `SOLAI.on=false` when a test needs one player.
 
 ## Shipping (the repo, not included here)

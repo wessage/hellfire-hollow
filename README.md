@@ -21,6 +21,12 @@ Both keep saves in `%APPDATA%\Hellfire Hollow\saves.json` (outside the .exe), so
 - Keyboard and USB / Bluetooth PlayStation, Xbox or Switch controllers work.
 - The files are not signed, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**.
 
+## Added in v22: GAUNTLET
+- **New mode: GAUNTLET** (title menu). One arena, endless waves. Every wave brings more and tougher demons, every 5th wave a boss, and the arena changes realm after each boss. Clearing a wave heals 2 hearts and revives a downed brother. Each boss drops a weapon chest. Your best wave is saved, and dying puts you straight back in for another run.
+- **Bosses ENRAGE** below a third of their health: a roar, a shockwave, a burning red aura, faster movement and shorter rests between attacks.
+- **Every boss is 3D now.** The **Watcher** is a floating eyeball with an iris that turns to follow you, veins, a spinning ring of runes, orbiting eyelets and hanging tendrils. The **Hollow Duelist** is an armored knight with a horned helm, glowing visor, pauldrons, a torn cape and a long glowing sword he raises to strike.
+- The title menu spaces its rows tighter on PC, where EXIT makes eight.
+
 ## Added in v21: OVERDRIVE
 - **Kill-cam.** The final blow on a boss freezes the frame, flashes an anime impact frame, zooms in, drops cinema bars and slams **DEMON SLAIN** while time crawls. Finishing a room with a kill gets a short slow-motion beat and **CLEARED**.
 - **Perfect Dodge → WITCH TIME.** Dash through a bullet, a telegraphed boss attack or a lunging demon at the last moment: the world turns cold and grey, a clock ring appears, and enemies, their bullets and hazards slow to about a fifth of their speed for over two seconds while you keep full speed. It recharges after a few seconds.

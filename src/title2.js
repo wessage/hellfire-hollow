@@ -6,6 +6,8 @@
 const TS2={cur:0,t:0,lmx:0,lmy:0,fromTitle:false,idle:0,msg:'',msgT:0};
 const isPC=()=>!!window.hhNative;
 function tItems(){const L=[['NEW GAME','Start a new adventure from the beginning.'],['CONTINUE','Pick a save file and keep playing where you left off.'],['TUTORIAL','Learn every move in the practice room. Monsters there cannot hurt you.'],['DIFFICULTY','Left / right to change. Harder modes have tougher, faster demons.'],['SOL','Left / right. With no 2nd controller, your brother Sol plays on his own.'],['SETTINGS','Music, controller layout, touch controls and full screen.']];if(isPC())L.push(['EXIT','Close the game.']);return L}
+/* menu rows: tighter when there are 8 (the PC build adds EXIT) */
+function tGap(n){return n>7?[250,29]:[258,33]}
 function tAct(i,dir){const it=tItems()[i];if(!it)return;const n=it[0];sfx(700,.06,'triangle',.06);
  if(n==='NEW GAME'){reset();state='play'}
  else if(n==='CONTINUE'){if([0,1,2].some(k=>saveInfo(k)))openFiles();else{TS2.msg='No saved games yet.';TS2.msgT=2}}
@@ -25,7 +27,7 @@ function drawTitle2(){const u=TS2.t+20;ctx.save();ctx.setTransform(1,0,0,1,0,0);
  ruins(u);introHero(W/2,H*.93,1.85,-Math.PI/2,'feet',u);embers(u+10,34,'rgba(255,120,70,A)',7);
  if(INTRO.img&&INTRO.img.complete&&INTRO.img.naturalWidth){const s=170+Math.sin(u*1.5)*3;ctx.drawImage(INTRO.img,W/2-s/2,8+Math.sin(u*1.2)*2,s,s)}
  chromeText('HELLFIRE HOLLOW',W/2,206,42);vignette(.55);
- const L=tItems(),y0=258,gap=33;ctx.globalAlpha=Math.min(1,TS2.t*2.5);
+ const L=tItems(),[y0,gap]=tGap(L.length);ctx.globalAlpha=Math.min(1,TS2.t*2.5);
  L.forEach((it,i)=>{const y=y0+i*gap,on=i===TS2.cur;
   if(on){const g=ctx.createLinearGradient(0,0,W,0);g.addColorStop(0,'rgba(0,150,170,0)');g.addColorStop(.2,'rgba(0,150,170,.55)');g.addColorStop(.8,'rgba(0,150,170,.55)');g.addColorStop(1,'rgba(0,150,170,0)');ctx.fillStyle=g;ctx.fillRect(0,y-22,W,30);
    ctx.fillStyle='rgba(120,240,255,.7)';ctx.fillRect(W*.2,y-22,W*.6,1.5);ctx.fillRect(W*.2,y+6.5,W*.6,1.5)}
@@ -48,6 +50,6 @@ function drawTitle2(){const u=TS2.t+20;ctx.save();ctx.setTransform(1,0,0,1,0,0);
  if(TS2.fromTitle&&was==='pause'&&state==='play'){state='title';TS2.fromTitle=false;TS2.t=0}
  if(state!=='pause')TS2.fromTitle=false}}
 {const _rt2=render;render=function(){if(state==='title'){drawTitle2();return}_rt2()}}
-{const _ut3=uiTap;uiTap=function(x,y){if(state==='title'){const L=tItems();for(let i=0;i<L.length;i++){const yy=258+i*33;if(y>yy-24&&y<yy+9){if(TS2.cur===i||L[i][0]!=='DIFFICULTY'&&L[i][0]!=='SOL'){TS2.cur=i;if(L[i][0]==='DIFFICULTY')tAct(i,x<W/2?-1:1);else tAct(i,1)}else{TS2.cur=i;if(L[i][0]==='SOL')solToggle()}return}}return}_ut3(x,y)}}
+{const _ut3=uiTap;uiTap=function(x,y){if(state==='title'){const L=tItems();for(let i=0;i<L.length;i++){const yy=tGap(L.length)[0]+i*tGap(L.length)[1];if(y>yy-24&&y<yy+9){if(TS2.cur===i||L[i][0]!=='DIFFICULTY'&&L[i][0]!=='SOL'){TS2.cur=i;if(L[i][0]==='DIFFICULTY')tAct(i,x<W/2?-1:1);else tAct(i,1)}else{TS2.cur=i;if(L[i][0]==='SOL')solToggle()}return}}return}_ut3(x,y)}}
 /* after the intro, start on the menu with NEW GAME (or CONTINUE when there is a save) selected */
 try{TS2.cur=[0,1,2].some(k=>saveInfo(k))?1:0}catch(e){}
