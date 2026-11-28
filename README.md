@@ -21,6 +21,14 @@ Both keep saves in `%APPDATA%\Hellfire Hollow\saves.json` (outside the .exe), so
 - Keyboard and USB / Bluetooth PlayStation, Xbox or Switch controllers work.
 - The files are not signed, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**.
 
+## Added in v25: CHAPTER 2 - THE OTHER HALF
+- **The story continues.** After the first ending comes Chapter 2: long ago Vesper begged the Hollow for power, and it took half of him and grew that half into a giant demon. Ryn and Sol descend into the Abyss to win back his soul shards and put his other half back. (Already finished Chapter 1? CHAPTER 2 is on the title menu.)
+- **Three new realms:** Ashen Wastes (falling ash), Frozen Abyss (snow), Blood Cathedral (crimson and gold).
+- **Final boss: Vesper's Demon**, a giant winged demon with Vesper's white mane, torn coat and a giant sword: sword sweeps, hellfire rain, soul spirals, rift lines, slams and summons.
+- **Story scenes** drawn in the game with the real characters and the demon, with a typewriter dialogue box (tap or press to continue, SKIP to skip).
+- **New weapon type: Blood Lance** (uses the Spear moves).
+- **Safer effects:** the full-screen impact flashes and the lightning screen flash are gone for good. In CALM (the default) there is no time-stop at all and no lightning; in NORMAL the time-stop is short and only lightly tinted.
+
 ## Added in v24
 - **Updates inside the app.** The Android app and the installed Windows game check for a newer build when they start. If there is one, the title screen shows UPDATE AVAILABLE and an UPDATE option; picking it downloads and installs the new version, and your saves stay. (Android asks once to allow installs from Hellfire Hollow. The no-install .exe opens the download page instead.)
 - **Calmer screen.** New EFFECTS setting in Settings: CALM (the new default), NORMAL or FULL. CALM turns off flashes, zooms, letterboxes, speed lines, lightning, the red heartbeat screen and the battle drums, and cuts screen shake and particles.

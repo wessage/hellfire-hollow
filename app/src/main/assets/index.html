@@ -1913,7 +1913,7 @@ function drawOpenWorldIntro(){drawForgeOverlay('THE HOLLOW IS OPEN','The tutoria
 {const _renderV9=render;render=function(){_renderV9();if(state==='ending')drawEnding();else if(state==='creator')drawHeroCreator();else if(state==='openworldIntro')drawOpenWorldIntro();else if(state==='play'&&campaignMode==='openworld'){ctx.fillStyle='rgba(10,30,18,.75)';ctx.fillRect(W/2-88,40,176,23);T('OPEN WORLD  •  '+HERO_CLASSES[heroClass].name,W/2,56,11,'#b7ffb5')}}}
 
 
-{const _playerV9=player;player=function(dt,inp){const c=HERO_CLASSES[P.classId||0];if(campaignMode==='tutorial'){_playerV9(dt,inp);return}const old=P.mv;const I={...inp};I.mx*=c.spd;I.my*=c.spd;if(P.inv&&P.classId===4)P.inv=Math.max(P.inv,.04);_playerV9(dt,I)}}
+{const _playerV9=player;player=function(dt,inp){const c=HERO_CLASSES[P.classId||0];if(campaignMode!=='openworld'){_playerV9(dt,inp);return}const old=P.mv;const I={...inp};I.mx*=c.spd;I.my*=c.spd;if(P.inv&&P.classId===4)P.inv=Math.max(P.inv,.04);_playerV9(dt,I)}}
 {const _dmgV9=dmg;dmg=function(e,n,dx,dy,k,gun){const c=HERO_CLASSES[P.classId||0];if(campaignMode==='openworld')n*=gun?c.gun:c.blade;return _dmgV9(e,n,dx,dy,k,gun)}}
 
 /* ====================================================================
@@ -4453,7 +4453,7 @@ function odPost(){
   ctx.globalCompositeOperation='lighter';for(const m of OD.embers){m.y-=m.v/60*OD.ts;m.x+=Math.sin(time*1.3+m.ph)*.4;ctx.fillStyle='rgba('+cols+','+m.a+')';ctx.fillRect(m.x,m.y,m.s,m.s)}
   OD.embers=OD.embers.filter(m=>m.y>-10);ctx.globalCompositeOperation='source-over'}
  /* lightning */
- if(OD.lt>0){ctx.fillStyle='rgba(200,210,255,'+(OD.lt*.22)+')';ctx.fillRect(0,0,W,H);
+ if(OD.lt>0){
   if(OD.bolt&&OD.lt>.6){ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(220,230,255,'+OD.lt+')';ctx.shadowColor='#9fb4ff';ctx.shadowBlur=18;ctx.lineWidth=3;ctx.beginPath();OD.bolt.pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
    if(OD.bolt.br){const p=OD.bolt.pts[OD.bolt.br.i];ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0]+OD.bolt.br.dx*40,p[1]+50)}ctx.stroke();ctx.shadowBlur=0;ctx.globalCompositeOperation='source-over'}}
  /* witch time: cold, desaturated world and a clock ring */
@@ -4833,6 +4833,198 @@ const CLAWN=['Hellhound Fangs','Ripper Talons','Ash Claws','Night Rakers','Crims
   ctx.beginPath();ctx.moveTo(base[0]+bnx*1.6*k,base[1]+bny*1.6*k);ctx.quadraticCurveTo(mid[0]+bnx*1.6*k,mid[1]+bny*1.6*k,tip[0],tip[1]);ctx.quadraticCurveTo(mid[0]-bnx*.6*k,mid[1]-bny*.6*k,base[0]-bnx*1.2*k,base[1]-bny*1.2*k);ctx.closePath();
   if(!tint){ctx.lineWidth=1.3;ctx.strokeStyle=OUTC;ctx.stroke()}ctx.fillStyle=tint||(dtO?'#ffd0d6':'#e4e8f0');ctx.fill()}
  if(!tint){const k_=[o[0]+ux*2*k,o[1]+uy*2*k];glow3(k_[0],k_[1],1.8*k,glow)}}}
+
+/* ====================================================================
+   v25 - CHAPTER 2: THE OTHER HALF.
+   After the first ending the story continues: long ago Vesper begged
+   the Hollow for power, and it took half of him and grew that half into
+   a giant demon. Ryn and Sol descend into the Abyss (three new realms:
+   Ashen Wastes, Frozen Abyss, Blood Cathedral), win back his soul
+   shards from the realm lords, and face VESPER'S DEMON to put his other
+   half back. Story scenes are drawn in-game with the real models.
+   Also: no more strobing (impact flashes and lightning flashes are gone
+   for good), no time-stop in CALM, softer time-stop in NORMAL, and a new
+   weapon type (Blood Lance).
+   ==================================================================== */
+
+/* ---------- safer, calmer effects ---------- */
+{const _st25=step;step=function(dt){_st25(dt);OD.imp=0;if(fxL()<2){OD.lt=0;OD.bolt=null}if(fxL()===0)OD.wt=0;else if(fxL()===1&&OD.wt>1)OD.wt=1}}
+{const _od25=odDodge;odDodge=function(pls){if(fxL()===0)return;return _od25(pls)}}
+
+/* ---------- three new realms for Chapter 2 ---------- */
+TH.push({n:'Ashen Wastes',c:'#8a7a6a'},{n:'Frozen Abyss',c:'#6ac0e0'},{n:'Blood Cathedral',c:'#b02040'});
+PAL.push({w1:'#1c1814',w2:'#4a3e34',fa:'#221d19',fb:'#2e2620',ln:'#120f0c',gl:'255,170,90',ru:'rgba(255,180,110,.35)'},
+ {w1:'#0e1a24',w2:'#2c5470',fa:'#14222c',fb:'#1c3040',ln:'#0a1218',gl:'150,230,255',ru:'rgba(170,235,255,.4)'},
+ {w1:'#1e070c',w2:'#561424',fa:'#22090e',fb:'#330f18',ln:'#140508',gl:'255,60,90',ru:'rgba(255,190,90,.35)'});
+PLC.push({top:'#7a6c5e',tl:'#b8a898',f:'#4a4038',s:'#2e2822',g:'#ffb070',b:'#1a1612',pt:'rgba(255,170,100,.35)'},
+ {top:'#9ad4ee',tl:'#e8f8ff',f:'#4a7a96',s:'#30566c',g:'#c8f4ff',b:'#183040',pt:'rgba(220,250,255,.5)'},
+ {top:'#8a1c30',tl:'#e0a040',f:'#4a0c18',s:'#300810',g:'#ffcf6a',b:'#180408',pt:'rgba(255,200,100,.4)'});
+THH.push(30,195,350);
+try{for(const t of TH.slice(4)){const f=document.createElement('canvas');f.width=W;f.height=H;const c=f.getContext('2d');c.drawImage(floor,0,0);c.globalCompositeOperation='color';c.fillStyle=t.c;c.fillRect(0,0,W,H);floors.push(f)}}catch(e){}
+function drawAmbient(R,vx,vw){const th=R.th,cols=['rgba(190,255,150,','rgba(170,200,255,','rgba(210,150,255,','rgba(255,150,60,','rgba(205,195,185,','rgba(225,245,255,','rgba(255,90,100,'][th]||'rgba(255,200,150,',sp=[8,6,-10,-26,14,20,-12][th]||6;
+ for(let i=0;i<38;i++){const x=vx-30+((i*137.5+time*(10+i%7)*(th===1||th===5?2:1)+CAMX*.2*(1+i%3*.1))%(vw+60)+(vw+60))%(vw+60),y=(((i*83.3+Math.sin(time*.7+i)*30+time*sp+3000)%460)+460)%460+40,a=.25+.35*Math.abs(Math.sin(time*1.3+i));
+  ctx.fillStyle=cols+a+')';ctx.beginPath();if(th===5){ctx.arc(x,y,1.4+(i%4)*.6,0,7)}else if(th===4){ctx.rect(x,y,1.6+(i%3),1.2)}else ctx.arc(x,y,1.2+(i%4)*.5,0,7);ctx.fill()}}
+
+/* ---------- story scenes ---------- */
+const STORY={pages:null,i:0,t:0,done:null,lt:0};
+function storyStart(pages,done){STORY.pages=pages;STORY.i=0;STORY.t=0;STORY.done=done;state='story';try{OD.slowT=0;OD.wt=0;OD.card=null}catch(e){}}
+function storyNext(){if(!STORY.pages)return;const pg=STORY.pages[STORY.i],full=pg&&pg.txt?STORY.t*42>=pg.txt.length:true;
+ if(!full&&STORY.t>.25){STORY.t=99;return}if(STORY.t<.45)return;STORY.i++;STORY.t=0;sfx(520,.04,'triangle',.04);if(STORY.i>=STORY.pages.length)storyEnd()}
+function storyEnd(){const d=STORY.done;STORY.pages=null;state='play';if(d)d()}
+{const _fr25=frame;frame=function(now){if(state!=='story')return _fr25(now);
+ const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;time+=dt;INP=readInputs();const I=INP[0],J=INP[1];STORY.t+=dt;
+ if(I.confirm||J.confirm||I.atk||J.atk||I.jump||J.jump)storyNext();if(I.pause||J.pause){if(STORY.t>.3)storyEnd()}
+ render();requestAnimationFrame(frame)}}
+{const _ut25=uiTap;uiTap=function(x,y){if(state==='story'){if(x>W-130&&y<44){storyEnd();return}storyNext();return}return _ut25(x,y)}}
+{const _rn25=render;render=function(){if(state==='story'){try{drawStory()}catch(e){ctx.fillStyle='#000';ctx.fillRect(0,0,W,H)}return}_rn25()}}
+const SPK={RYN:'#6bd6ff',SOL:'#ffb04a',VESPER:'#c8a8ff',DEMON:'#ff4d6d'};
+function storyHero(x,y,k,pal,yaw,u){try{window.__ihPal=pal;introHero(x,y,k,yaw,'feet',u)}catch(e){}finally{window.__ihPal=null}}
+function storyDemon(x,y,k,u,rise){const e={kind:'demonv',hue:258,tier:3,st:u%6<1.2?'atk':'chase',cur:'hellfire',at:(u%6),yw:Math.PI/2,spd3:0,wk3:0,x:0,y:0};
+ const V={x,y,ps:1,k:k,yaw:Math.PI/2+Math.sin(u*.4)*.15,z:-(1-(rise===undefined?1:rise))*160,wy:0,bs:1};ctx.save();try{B3D.demonv(e,false,bc(e,false),V)}catch(er){}ctx.restore()}
+function drawStory(){const pg=STORY.pages&&STORY.pages[STORY.i];if(!pg)return;const u=time,t=STORY.t,sc=pg.scene||'hollow';
+ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#050208';ctx.fillRect(0,0,W,H);
+ /* backgrounds */
+ if(sc==='abyss'||sc==='demon'){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#04020a');g.addColorStop(1,sc==='demon'?'#2a0818':'#0a1630');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);try{embers(u,26,sc==='demon'?'rgba(255,80,110,A)':'rgba(140,200,255,A)',5)}catch(e){}}
+ else if(sc==='light'){const g=ctx.createRadialGradient(W/2,H*.55,10,W/2,H*.55,W*.6);g.addColorStop(0,'rgba(255,250,220,'+(.6+.3*Math.sin(u*3))+')');g.addColorStop(.4,'rgba(200,160,255,.35)');g.addColorStop(1,'#050208');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+ else{try{ruins(u+20);embers(u+10,22,'rgba(255,150,90,A)',5)}catch(e){}const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(5,2,8,.1)');g.addColorStop(1,'rgba(5,2,8,.8)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+ /* figures */
+ if(sc==='hollow'||sc==='abyss')[[-90,RPAL[0],.3],[90,RPAL[1],-.3]].forEach(([dx,p,yw])=>storyHero(W/2+dx,H*.75,1,p,-Math.PI/2+yw,u));
+ if(sc==='demon')storyDemon(W/2,H*.9,1.55,u,pg.rise===undefined?1:clamp(t/2,0,1));
+ if(sc==='light'||sc==='three'){const L=[[-150,RPAL[0],.35],[0,VPAL,0],[150,RPAL[1],-.35]];L.forEach(([dx,p,yw])=>storyHero(W/2+dx,H*.75,.95,p,-Math.PI/2+yw,u))}
+ if(sc==='brothers')[[-90,RPAL[0],.35],[90,RPAL[1],-.35]].forEach(([dx,p,yw])=>storyHero(W/2+dx,H*.75,1,p,-Math.PI/2+yw,u));
+ /* title cards */
+ if(pg.title){const a=clamp(t/1,0,1);ctx.globalAlpha=a;ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(0,H*.3,W,150);chromeText(pg.title,W/2,H*.3+62,48);if(pg.sub)T(pg.sub,W/2,H*.3+108,20,'#ffd0d8');ctx.globalAlpha=1}
+ /* dialogue box with a typewriter */
+ if(pg.txt){const n=Math.floor(t*42),txt=pg.txt.slice(0,n),bx=70,by=H-128,bw=W-140,bh=96;ctx.fillStyle='rgba(8,6,14,.86)';ctx.fillRect(bx,by,bw,bh);ctx.strokeStyle=pg.who?SPK[pg.who]:'#8a7aa8';ctx.lineWidth=2;ctx.strokeRect(bx+.5,by+.5,bw-1,bh-1);
+  if(pg.who){ctx.fillStyle=SPK[pg.who];ctx.fillRect(bx+14,by-14,96,24);T(pg.who,bx+62,by+3,14,'#0a0610')}
+  const words=txt.split(' '),lines=[''];ctx.font='16px '+F;for(const w_ of words){const tl=lines[lines.length-1]?lines[lines.length-1]+' '+w_:w_;if(ctx.measureText(tl).width>bw-50)lines.push(w_);else lines[lines.length-1]=tl}
+  lines.slice(0,3).forEach((l,i)=>T(l,bx+24,by+32+i*24,16,pg.who?'#f6f0fa':'#d8d0e8','left'));
+  if(n>=pg.txt.length&&Math.floor(u*2)%2)T('▶',bx+bw-22,by+bh-14,14,'#fff')}
+ ctx.globalAlpha=.7;T('SKIP ▶▶',W-66,26,12,'#d8d0e8');ctx.globalAlpha=1;
+ T((STORY.i+1)+' / '+STORY.pages.length,W/2,22,11,'#8a80a0');
+ ctx.restore()}
+
+const CH2_INTRO=()=>[
+ {title:'CHAPTER 2',sub:'THE OTHER HALF',scene:'abyss'},
+ {txt:'The Hollow went quiet after the last battle. Too quiet.',scene:'hollow'},
+ {who:'SOL',txt:"Ryn... do you feel that? The ground is breathing.",scene:'hollow'},
+ {txt:'Far below the Hollow, something enormous opened its eyes.',scene:'demon',rise:0},
+ {who:'RYN',txt:"Those eyes... I know those eyes. Sol, that's Vesper.",scene:'demon'},
+ {txt:'Long ago, Vesper begged the Hollow for power. It took half of him as the price, and grew that half into a demon.',scene:'demon'},
+ {txt:PROG.vesperBeat?'The brother you freed behind the tune door was only what was left: his human half.':'The Vesper waiting behind the tune door is only what was left: his human half.',scene:'hollow'},
+ {who:'SOL',txt:"So we put him back together. The lords of the Abyss hold pieces of his soul. We take them back, then we give him back his other half.",scene:'hollow'},
+ {who:'RYN',txt:'Into the Abyss, then. Together.',scene:'abyss'}];
+const CH2_END=()=>[
+ {txt:"The demon falls to its knees. The whole Abyss shakes.",scene:'demon'},
+ {who:'SOL',txt:'Now, Ryn! Give him back his other half!',scene:'demon'},
+ {txt:"Ryn and Sol drive the soul shards into the demon's heart. Light pours out of every crack.",scene:'light'},
+ {txt:'When the light fades, a man kneels where the demon stood.',scene:'three'},
+ {who:'VESPER',txt:"...Ryn? Sol? I traded half of myself for power, and it nearly ate the rest. I'm sorry. I'm home.",scene:'three'},
+ {who:'RYN',txt:'Welcome back, brother.',scene:'three'},
+ {who:'SOL',txt:"Great. Now there's three of us to argue about snacks.",scene:'three'},
+ {title:'THE END OF CHAPTER 2',sub:'Three brothers. One family. Whole again.',scene:'three'}];
+
+/* ---------- the chapter flow ---------- */
+function ch2Begin(fresh){campaignMode='ch2';realm=4;guard=0;winT=0;try{newRealm()}catch(e){}state='play';
+ if(fresh)for(const q of PL){if(!q.inv.some(w=>w.r>=2)){const w=genWeapon(2);q.inv.push(w);q.wi=q.inv.length-1;q.WP=w}}
+ if(typeof BRS!=='undefined')BRS.c2=4}
+function endDone(){try{PROG.cleared=(PROG.cleared||0)+1;saveProg()}catch(e){}storyStart(CH2_INTRO(),()=>ch2Begin(false))}
+{const _ti25=tItems;tItems=function(){const L=_ti25();if(PROG.cleared){const i=L.findIndex(x=>x[0]==='CONTINUE');L.splice(i+1,0,['CHAPTER 2','The story continues: descend into the Abyss and bring Vesper home.'+(PROG.ch2?' (cleared)':'')])}return L}}
+{const _ta25=tAct;tAct=function(i,dir){const it=tItems()[i];if(it&&it[0]==='CHAPTER 2'){sfx(700,.06,'triangle',.06);GA.on=false;reset();storyStart(CH2_INTRO(),()=>ch2Begin(true));return}return _ta25(i,dir)}}
+{const _nr25=newRealm;newRealm=function(){
+ if(campaignMode==='ch2'&&realm>6){realm=6;try{PROG.ch2=1;saveProg()}catch(e){}storyStart(CH2_END(),()=>{campaignMode='tutorial';reset();state='title';TS2.t=0;TS2.cur=0});return}
+ _nr25();if(campaignMode!=='ch2')return;
+ for(const row of world)for(const r of row){r.th=4+Math.min(2,Math.floor(r.x*3/RW));for(const p of r.plats||[])p.sk=r.th;if(r.secRoom){r.secRoom.th=6}}
+ const sh=realm-4;banner={t:3,txt:'CHAPTER 2  -  '+TH[4+Math.min(2,sh)].n.toUpperCase()};
+ if(typeof BRS!=='undefined')BRS.c2=sh===0?4:3;CH2.say=sh;CH2.sayT=sh===0?6:3.5}}
+const CH2={say:-1,sayT:0};
+const CH2_LINES=[[0,"The Abyss. Even the air in here feels angry."],[1,"One soul shard down. Sol... I can hear him calling."],[1,"Last shard is ours. He's right below us. Let's bring him home."]];
+{const _sd25=step;step=function(dt){_sd25(dt);if(campaignMode!=='ch2'||state!=='play')return;
+ if(CH2.sayT>0){CH2.sayT-=dt;if(CH2.sayT<=0&&CH2.say>=0){const L=CH2_LINES[Math.min(2,CH2.say)];const who=PL.length>1?L[0]:0;try{bubble(who,(CH2.say>0?'['+'Soul shard '+CH2.say+'/2] ':'')+L[1],4.5)}catch(e){}CH2.say=-1}}}}
+function roomTitle(){if(room.sec)return'SECRET - '+(room.type==='boss'?'GUARDIAN':'VAULT');const n=(TH[room.th]||TH[0]).n;return campaignMode==='ch2'?'CHAPTER 2  -  REALM '+(realm-3)+' - '+n+'   SOUL SHARDS '+Math.max(0,Math.min(2,realm-4))+'/2':'REALM '+realm+' - '+n}
+/* the Abyss lord's room in realm 3 of Chapter 2 holds Vesper's Demon */
+{const _sp25=spawnRoom;spawnRoom=function(r){if(campaignMode==='ch2'&&realm===6&&r&&r.type==='boss'&&r.tier===3&&!r.sec){CH2.forceDV=1;_sp25(r);CH2.forceDV=0;const e=enemies.find(x=>x.t==='boss'&&x.kind==='demonv');if(e){e.name="VESPER'S DEMON";banner={t:3.2,txt:"VESPER'S DEMON"}}return}return _sp25(r)}}
+takeKind=function(){if(CH2.forceDV){CH2.forceDV=0;return'demonv'}const w=world;if(!w._kb||!w._kb.length)w._kb=Object.keys(BK).filter(k=>k!=='demonv').sort(()=>Math.random()-.5);return w._kb.pop()};
+
+/* ---------- BOSS: VESPER'S DEMON ---------- */
+BK.demonv={t:"Vesper's Demon",s:1.55,r:46,hp:2.4,sp:46,atk:['dsweep','hellfire','souls','rift','slam','summon','charge'],sub:'The Other Half'};
+{const _ak25=atkK;atkK=function(e,dt,d,ux,uy,p2){const a=e.cur;if(e.kind!=='demonv'||!['dsweep','hellfire','souls','rift'].includes(a))return _ak25(e,dt,d,ux,uy,p2);
+ const t=e.at,aim=Math.atan2(P.y-e.y,P.x-e.x),end=()=>{e.st='chase';e.cd=rnd(.8,1.4)/(p2?1.3:1);e.swA=null},cl=(x,y)=>[clamp(x,A.x1+40,A.x2-40),clamp(y,A.y1+40,A.y2-40)];
+ if(a==='dsweep'){if(!e.fired){e.fired=1;e.sw=HZ({k:'l',x:e.x,y:e.y,a:aim-1.25,len:270,w:46,t:.85,t0:.85,dur:1.05,rot:2.4,dmg:3,boss:e});sfx(160,.4,'sawtooth',.06)}
+  e.swA=e.sw?e.sw.a:aim;if((p2||e.enr)&&t>1.95&&e.fired===1){e.fired=2;e.sw=HZ({k:'l',x:e.x,y:e.y,a:e.swA+.1,len:270,w:46,t:.55,t0:.55,dur:1.05,rot:-2.4,dmg:3,boss:e})}
+  if(t>((p2||e.enr)?3.6:2.1))end()}
+ else if(a==='hellfire'){const n=p2?14:10;if(t>.3&&!e.fired){e.fired=1;for(let i=0;i<n;i++){const T_=PL[i%PL.length]&&PL[i%PL.length].room===room?PL[i%PL.length].P:P,q=cl(T_.x+rnd(-220,220),T_.y+rnd(-150,150));HZ({k:'c',x:q[0],y:q[1],r:50,t:1+i*.05,m:1+i*.05,dmg:2,col:'#ff5a3c'})}sfx(120,.5,'sawtooth',.07)}
+  if(t>1.4&&e.fired===1){e.fired=2;for(let i=0;i<n;i++){const q=cl(P.x+rnd(-260,260),P.y+rnd(-170,170));HZ({k:'c',x:q[0],y:q[1],r:46,t:.9,m:.9,dmg:2,col:'#ff5a3c'})}HZ({k:'c',x:P.x,y:P.y,r:58,t:1,m:1,dmg:2,col:'#ff2a5a'})}
+  if(t>2.8)end()}
+ else if(a==='souls'){const n=p2?4:3;if(t>.35+e.fired*.45&&e.fired<n){const k=e.fired++;for(let i=0;i<14;i++){const g=i/14*6.283+k*.22*(k%2?-1:1);ebul.push({x:e.x,y:e.y,vx:Math.cos(g)*175,vy:Math.sin(g)*175,r:10,life:4,col:'#8fe8ff'})}sfx(480,.12,'triangle',.05)}if(t>.5+n*.45+.4)end()}
+ else if(a==='rift'){if(!e.fired){e.fired=1;const n=p2?6:4;for(let i=0;i<n;i++)HZ({k:'l',x:e.x,y:e.y,a:aim+i*6.283/n,len:640,w:36,t:.95,t0:.95,dur:.22,dmg:3});sfx(240,.35,'square',.05)}
+  if(t>.95&&e.fired===1){e.fired=2;shake=Math.max(shake,8);sfx(80,.3,'sawtooth',.08)}if(t>1.6)end()}}}
+B3D.demonv=function(e,w,C,V){
+ const mv=Math.min(1,(e.spd3||0)/30),ph=(e.wk3||0)*5,br=Math.sin(time*1.8)*2.2,atk=e.st==='atk',raise=atk&&(e.cur==='hellfire'||e.cur==='souls')?Math.min(1,e.at/.4):0,slam=atk&&e.cur==='slam'?1:0;
+ const S=1.25,K=V.k*S,P3=v=>b3S(V,[v[0]*S,v[1]*S,v[2]*S]),DD=v=>b3D(V,[v[0]*S,v[1]*S,v[2]*S]),it=[],add=(v,f)=>it.push({d:DD(v),f});
+ const skin=w?'#fff':'#2a2238',dark=w?'#ddd':'#0e0a16',mid=w?'#eee':'#3c3050',coat=w?'#fff':'#141a34',coatL=w?'#fff':'#2a3a6a',trim=w?'#fff':'#c8d0e8',hair=w?'#fff':'#eef0fa',bone=w?'#fff':'#d8d0e8',gl=w?'#fff':'#7fe8ff',red='#ff4d6d';
+ /* glowing cracks helper */
+ const crack=(pts)=>{ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle=gl;ctx.globalAlpha*=.7+.3*Math.sin(time*4);ctx.lineWidth=1.6*K;ctx.beginPath();pts.forEach((p,i)=>{const q=P3(p);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.stroke();ctx.restore()};
+ /* legs */
+ for(const sd of[-1,1]){const g=ph+(sd>0?0:Math.PI),sw=Math.sin(g)*14*mv,lf=Math.max(0,Math.cos(g))*8*mv;const hip=[0,sd*20,58+br*.3],kn=[16+sw*.5,sd*25,34+lf],hk=[-6+sw,sd*26,16+lf],ft=[8+sw,sd*26,lf];
+  add([4,sd*24,30],()=>{tube(P3(hip),P3(kn),13*K,9*K,mid,skin);tube(P3(kn),P3(hk),8.5*K,6*K,mid,skin);tube(P3(hk),P3(ft),6*K,7*K,dark);const f=P3(ft);ball(f[0],f[1],7*K,'#1a1420','#000');
+   spike3(P3([kn[0]+6,kn[1],kn[2]+3]),P3([kn[0]+18,kn[1]*1.05,kn[2]+10]),5*K,bone);crack([[2,sd*22,52],[10,sd*24,40],[8,sd*25,30]])})}
+ /* torn coat tails (what is left of Vesper's coat) */
+ for(const sd of[-1,0,1])add([-14,sd*14,40],()=>{const fl=Math.sin(time*2.2+sd)*5;const a=P3([-10,sd*16-6,62+br]),b=P3([-10,sd*16+6,62+br]),c=P3([-26+fl,sd*20+7,18+Math.abs(sd)*6]),d=P3([-24+fl,sd*20-8,10+Math.abs(sd)*6]);
+  const g=ctx.createLinearGradient(a[0],a[1],d[0],d[1]);g.addColorStop(0,coatL);g.addColorStop(1,coat);polyF([a,b,c,d],g);ctx.strokeStyle=trim;ctx.lineWidth=1.2*K;ctx.beginPath();ctx.moveTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);ctx.stroke()});
+ /* wings: huge and torn */
+ const fl=Math.sin(time*2.4)*10+raise*16;
+ for(const sd of[-1,1]){const root=[-14,sd*18,112+br],tip=[-40,sd*104,176+fl],m1=[-56,sd*92,120+fl*.5],m2=[-48,sd*66,96],m3=[-30,sd*44,84],m4=[-22,sd*30,92];
+  add([-44,sd*56,120],()=>{const pts=[root,tip,m1,m2,m3,m4].map(P3);ctx.save();ctx.globalAlpha*=.9;const g=ctx.createLinearGradient(pts[0][0],pts[0][1],pts[1][0],pts[1][1]);g.addColorStop(0,'#1a1028');g.addColorStop(1,w?'#fff':'#3a1a5a');polyF(pts,g);
+   /* holes torn in the membrane */
+   ctx.globalCompositeOperation='destination-out';for(let i=0;i<3;i++){const q=P3([-34-i*6,sd*(60+i*12),118+i*10+fl*.4]);ctx.beginPath();ctx.ellipse(q[0],q[1],(5-i)*K,(3.5-i*.6)*K,.5,0,7);ctx.fill()}ctx.restore();
+   tube(pts[0],pts[1],3*K,1.6*K,bone);tube(pts[1],pts[2],1.8*K,1*K,bone);tube(pts[0],pts[3],1.8*K,1*K,bone);tube(pts[0],pts[4],1.6*K,1*K,bone);spike3(pts[1],P3([tip[0]-6,tip[1]*1.08,tip[2]+16]),3.6*K,bone)})}
+ /* body */
+ add([0,0,60],()=>{const c=P3([0,0,62+br]);ball(c[0],c[1],20*K,mid,dark)});
+ add([4,0,78],()=>{const c=P3([4,0,80+br]);ball(c[0],c[1],24*K,skin,dark)});
+ add([8,0,100],()=>{const c=P3([8,0,102+br]);ball(c[0],c[1],32*K,skin,dark,w?'#fff':'#8a7aa8');
+  /* ribs and a burning blue heart: the place the soul shards go */
+  for(let i=0;i<3;i++){for(const sd of[-1,1]){const a=P3([32,sd*4,110-i*9+br]),b=P3([24,sd*22,104-i*10+br]);ctx.strokeStyle=bone;ctx.lineWidth=2.6*K;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2-4*K,b[0],b[1]);ctx.stroke()}}
+  const h=P3([34,0,98+br]);glow3(h[0],h[1],(6+Math.sin(time*5)*1.2)*K,gl);crack([[30,-16,118],[34,-6,108],[33,8,96],[28,18,86]])});
+ /* high coat collar with silver trim */
+ add([0,0,124],()=>{for(const sd of[-1,1]){const a=P3([-2,sd*10,118+br]),b=P3([-8,sd*26,128+br]),c=P3([-12,sd*24,146+br]),d=P3([-4,sd*12,134+br]);polyF([a,b,c,d],coatL);ctx.strokeStyle=trim;ctx.lineWidth=1.4*K;ctx.beginPath();ctx.moveTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.stroke()}});
+ /* arms: the right one carries a giant Duskfang, the left one burns */
+ const swA=atk&&e.cur==='dsweep'&&typeof e.swA==='number'?e.swA-(V.yaw||0):null;
+ const rh=swA!==null?[Math.cos(swA)*44,Math.sin(swA)*44,92+br]:[36+raise*6,40,74+raise*52+br-slam*30],lh=[30+raise*10,-40,70+raise*56+br-slam*28];
+ for(const [sd,hd] of [[1,rh],[-1,lh]]){const sh=[4,sd*38,118+br],el=[(sh[0]+hd[0])/2+8,sd*50,(sh[2]+hd[2])/2-6];
+  add([16,sd*44,96],()=>{tube(P3(sh),P3(el),12*K,9*K,mid,skin);tube(P3(el),P3(hd),9*K,7.5*K,mid,skin);const h=P3(hd);ball(h[0],h[1],8.5*K,skin,dark);for(let c=-1;c<=1;c++)spike3(h,P3([hd[0]+12,hd[1]+c*5,hd[2]-4]),3.4*K,bone);
+   const s=P3(sh);ball(s[0],s[1],15*K,w?'#fff':'#262038','#08060c',w?'#fff':'#a89ac8');spike3(P3([sh[0],sh[1],sh[2]+8]),P3([sh[0]-8,sh[1]*1.3,sh[2]+30]),8*K,bone);
+   if(sd<0&&raise>0)glow3(h[0],h[1],(5+raise*6)*K,'#ff6a3c')})}
+ /* the giant sword */
+ add(swA!==null?[Math.cos(swA)*120,Math.sin(swA)*120,80]:[44,46,120],()=>{const h=P3(rh);let tip;if(swA!==null)tip=P3([Math.cos(swA)*215,Math.sin(swA)*215,70]);else tip=P3([rh[0]+20,rh[1]+10,rh[2]+110]);
+  const dx=tip[0]-h[0],dy=tip[1]-h[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,bw=7*K;
+  ctx.save();ctx.globalAlpha*=.3;ctx.strokeStyle=gl;ctx.lineWidth=16*K;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(h[0],h[1]);ctx.lineTo(tip[0],tip[1]);ctx.stroke();ctx.restore();
+  polyF([[h[0]+nx*bw,h[1]+ny*bw],[tip[0],tip[1]],[h[0]-nx*bw*.6,h[1]-ny*bw*.6]],w?'#fff':'#1a1830');ctx.strokeStyle=gl;ctx.lineWidth=1.6*K;ctx.beginPath();ctx.moveTo(h[0]+nx*bw,h[1]+ny*bw);ctx.lineTo(tip[0],tip[1]);ctx.stroke();
+  ctx.strokeStyle='#3a3050';ctx.lineWidth=5*K;ctx.beginPath();ctx.moveTo(h[0]+nx*14*K,h[1]+ny*14*K);ctx.lineTo(h[0]-nx*14*K,h[1]-ny*14*K);ctx.stroke()});
+ /* head: horned skull, Vesper's white mane, cyan eyes */
+ const hx=22,hz=148+br;
+ add([hx-16,0,hz-6],()=>{for(let i=0;i<5;i++){const yy=(i-2)*5,sw=Math.sin(time*2+i)*5;tube(P3([hx-4,yy,hz+6]),P3([hx-26,yy*1.6+sw*.4,hz-6]),5*K,4*K,hair,'#fff');tube(P3([hx-26,yy*1.6+sw*.4,hz-6]),P3([hx-44,yy*2+sw,hz-26]),4*K,1.6*K,hair)}});
+ add([hx,0,hz],()=>{const h=P3([hx,0,hz]),j=P3([hx+8,0,hz-11]);ball(j[0],j[1],10*K,mid,dark);ball(h[0],h[1],16*K,skin,dark,w?'#fff':'#9a8ab8');
+  for(const sd of[-1,1]){const q=P3([hx+14,sd*5,hz+2]);glow3(q[0],q[1],3*K,gl);spike3(P3([hx+13,sd*4,hz-13]),P3([hx+15,sd*5,hz-4]),2.6*K,'#fff');
+   const pts=[[hx-2,sd*10,hz+10],[hx-14,sd*22,hz+22],[hx-30,sd*28,hz+30],[hx-44,sd*26,hz+44]];for(let j=0;j<3;j++)tube(P3(pts[j]),P3(pts[j+1]),(6-j*1.5)*K,(4.5-j*1.4)*K,bone,'#fff');spike3(P3(pts[3]),P3([hx-50,sd*24,hz+58]),2.8*K,bone)}
+  for(let i=-1;i<=1;i++)spike3(P3([hx-2,i*5,hz+14]),P3([hx-6,i*7,hz+28-Math.abs(i)*4]),3.4*K,bone)});
+ drawItems(it)};
+
+/* ---------- NEW WEAPON TYPE: BLOOD LANCE (Spear moves) ---------- */
+WT.push({t:'Blood Lance',dm:1.3,rc:1.3,sp:1.15,ar:1.05});
+{const _wt25=wtype;wtype=function(w){return w&&w.t==='Blood Lance'?'Spear':_wt25(w)}}
+{const _gw25=genWeapon;genWeapon=function(min){const w=_gw25(min);if(w&&w.t==='Blood Lance')w.name=pick(['Crimson Vow','Heartpiercer','Red Requiem','Martyr Lance','Bloodwake','Cathedral Spire']);return w}}
+{const _dw25=drawWeaponModel;drawWeaponModel=function(w,wt,X,S,side){
+ if(wt!=='Spear'||X.noKat||!(typeof WP!=='undefined'&&WP&&WP.t==='Blood Lance'))return _dw25(w,wt,X,S,side);
+ const k=X.k,tint=X.tint,dtO=X.dtOn,o=S(w.o),t=S(w.tip),col=X.wcol||'#cfe6ff',glow=dtO?'#ff4d6d':col;
+ const dx=t[0]-o[0],dy=t[1]-o[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux,at=q=>[o[0]+dx*q,o[1]+dy*q],hb=at(.74);
+ rline(o,hb,3.6*k+(tint?0:2),tint||OUTC);rline(o,hb,3.6*k,tint||'#2a0c14');
+ if(!tint){for(const q of[.1,.3,.5]){const p=at(q),p2=at(q+.06);rline([p[0]+nx*1.8*k,p[1]+ny*1.8*k],[p2[0]-nx*1.8*k,p2[1]-ny*1.8*k],1.1*k,'#c8a040')}
+  const f0=at(.68),sw=Math.sin(time*3+o[0]*.02)*3*k;ctx.fillStyle='#a0102a';ctx.beginPath();ctx.moveTo(f0[0],f0[1]);ctx.lineTo(f0[0]+nx*10*k-ux*4*k+sw,f0[1]+ny*10*k-uy*4*k);ctx.lineTo(f0[0]+nx*9*k-ux*14*k+sw,f0[1]+ny*9*k-uy*14*k);ctx.lineTo(f0[0]-ux*10*k,f0[1]-uy*10*k);ctx.closePath();ctx.fill()}
+ /* jagged blade */
+ const b0=at(.74),pts=[[b0[0]+nx*5*k,b0[1]+ny*5*k],[b0[0]+ux*8*k+nx*3*k,b0[1]+uy*8*k+ny*3*k],[b0[0]+ux*12*k+nx*6*k,b0[1]+uy*12*k+ny*6*k],[t[0],t[1]],[b0[0]+ux*12*k-nx*6*k,b0[1]+uy*12*k-ny*6*k],[b0[0]+ux*8*k-nx*3*k,b0[1]+uy*8*k-ny*3*k],[b0[0]-nx*5*k,b0[1]-ny*5*k]];
+ if(!tint){ctx.save();ctx.globalAlpha*=.3;ctx.fillStyle=glow;ctx.beginPath();ctx.arc((b0[0]+t[0])/2,(b0[1]+t[1])/2,L*.16,0,7);ctx.fill();ctx.restore()}
+ rpoly(pts,tint||(dtO?'#ffd0d6':'#c8203c'),k,tint,1.5);if(!tint)rline(b0,t,.9*k,'#ffb0b8')}}
 
 /* ====================================================================
    v11 SAFETY NET - one glitch can never freeze or black out the game again.
