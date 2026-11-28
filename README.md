@@ -4,6 +4,18 @@ This project wraps the Hellfire Hollow game (one HTML file, art included) in a s
 
 What the app does: full screen, locked to landscape, screen stays awake, touch controls appear when you touch the screen, PlayStation/Xbox controllers work. The Back button or swipe pauses the game while you play and only leaves from the title screen, so an edge swipe next to the on-screen stick will not close it.
 
+## Added in v13
+
+- **Menu (D-pad UP on a controller, Tab on a keyboard, MENU button on touch).** Four pages on a box that turns in 3D like Ocarina of Time's pause screen. Turn it with L1 / R1 or left / right (Q / E on a keyboard), choose with X / A (Enter), back with Circle / B (Shift), close with Options / Start or Tab.
+  - EQUIPMENT: pick the weapon you hold.
+  - SKILLS: the three skill inputs (R1 + Triangle + back, R1 + Triangle + forward, R1 + Circle) can each hold any skill you own, or nothing.
+  - SHOP: spend red orbs while standing next to the golden Divinity Statue in each realm's first room. Skills you buy, and extra hearts, are kept between runs.
+  - STATUS: your run.
+- **New skills to buy**: Stinger (lightning lunge, 150 orbs), Helm Breaker (leap and smash, 250), Million Stab (rapid stabs, 350), Spirit Swords (phantom swords rain down, 600). The shop also sells extra hearts, healing, Demon Surge refills, a rare weapon (220) and a legendary weapon (1500).
+- **Lock-on with no enemy**: holding the lock button keeps the hero facing the same way while you move, so back / forward skill inputs work anywhere.
+- **3D demons**: imps, brutes, wraith archers and wisps are now lit 3D models that turn, walk and wind up their attacks.
+- **Glitch handling**: one broken drawing never stops the game or sends you to the title any more; only that one thing is skipped. The last glitch is shown, readable, in the pause menu and on the title screen.
+
 ## Added in v12
 
 - **Ocarina lessons in the tutorial**: switch to the Spirit Ocarina, play notes, open a tune door by playing the 5 notes shown above its stone tablet, then walk into the portal it opens. In the realms, tune tablets sit on top of platforms, so climb up first. You can't walk while playing, so switch back to a weapon to move.
