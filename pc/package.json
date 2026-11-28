@@ -38,7 +38,8 @@
           ]
         }
       ],
-      "icon": "icon.ico"
+      "icon": "icon.ico",
+      "verifyUpdateCodeSignature": false
     },
     "portable": {
       "artifactName": "Hellfire-Hollow.exe"
@@ -54,6 +55,15 @@
       "artifactName": "Hellfire-Hollow-Setup.exe",
       "installerIcon": "icon.ico",
       "uninstallerIcon": "icon.ico"
-    }
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://github.com/wessage/hellfire-hollow/releases/latest/download"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "6.3.9"
   }
 }

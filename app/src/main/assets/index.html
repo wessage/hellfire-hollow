@@ -1212,7 +1212,7 @@ function render(){
   if(Math.floor(performance.now()/500)%2)T('Press Enter, Space or A to start',W/2,370,22,'#fff');
   T(PL.length>1?'PLAYER 2 IS READY':'For two players: press a button on a second controller',W/2,408,15,PL.length>1?'#ff9a4a':'#b09c9e')}
  if(state==='pause'){overlay(.72);gear(W/2-120,120,20,'#ffd0d8');T('SETTINGS',W/2+10,132,38,'#fff');
-  pauseItems().forEach((it,i)=>{const y=170+i*34;if(i===pI){ctx.fillStyle='rgba(255,90,120,.25)';ctx.fillRect(260,y-25,440,34)}T(it[0],290,y,20,i===pI?'#fff':'#c9b4bb','left');if(it[1])T(it[1],670,y,20,it[2]||'#ffd0d8','right')});
+  pauseItems().forEach((it,i)=>{const y=160+i*31;if(i===pI){ctx.fillStyle='rgba(255,90,120,.25)';ctx.fillRect(260,y-23,440,31)}T(it[0],290,y,20,i===pI?'#fff':'#c9b4bb','left');if(it[1])T(it[1],670,y,20,it[2]||'#ffd0d8','right')});
   T('Up or down to choose, left or right to change, Esc or Start to resume',W/2,476,14,'#b09c9e')}
  if(state==='over'){overlay(.75);T('YOU DIED',W/2,190,58,'#ff3b4f');
   T('Rooms '+wave+'   Score '+tot+'   Best '+best,W/2,242,22,'#fff');T('Kills '+PL.reduce((a,q)=>a+q.kills,0)+'   Mode '+DIF.n,W/2,274,18,DIF.c);
@@ -1871,11 +1871,11 @@ function pauseAct(i,dir){dir=dir||1;
  else if(i===6){try{if(document.fullscreenElement)document.exitFullscreen();else(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen).call(document.documentElement)}catch(e){}}
  else if(i===7){reset();state='title'}}
 function uiTap(x,y){
- if(state==='ending'){state='creator';return}if(state==='creator'){if(y>=260&&y<=385){const i=clamp(Math.floor((y-270)/42),0,2),key=['hair','skin','eyes'][i],n=LOOKS[key].length;heroLook[key]=(heroLook[key]+(x<450?-1:1)+n)%n}else if(x<420)heroClass=(heroClass+4)%5;else if(x>540)heroClass=(heroClass+1)%5;else{forgeApply();campaignMode='openworld';realm=4;newRealm();state='openworldIntro'}return}if(state==='openworldIntro'){state='play';banner={t:3,txt:'THE HOLLOW AWAITS'};return}
+ if(state==='ending'){if(endingT>4)endDone();return}if(state==='creator'){if(y>=260&&y<=385){const i=clamp(Math.floor((y-270)/42),0,2),key=['hair','skin','eyes'][i],n=LOOKS[key].length;heroLook[key]=(heroLook[key]+(x<450?-1:1)+n)%n}else if(x<420)heroClass=(heroClass+4)%5;else if(x>540)heroClass=(heroClass+1)%5;else{forgeApply();campaignMode='openworld';realm=4;newRealm();state='openworldIntro'}return}if(state==='openworldIntro'){state='play';banner={t:3,txt:'THE HOLLOW AWAITS'};return}
  if(state==='title'){if(y>262&&y<312&&x<W/2-70){difI=(difI+3)%4;DIF=DIFS[difI];sfx(600,.05,'square',.05)}else if(y>262&&y<312&&x>W/2+70){difI=(difI+1)%4;DIF=DIFS[difI];sfx(600,.05,'square',.05)}else{reset();state='play'}}
  else if(state==='play'){if(x>W-40&&y<34){state='pause';pI=0}}
  else if(state==='over'){if(overT>1){reset();state='play'}}
- else if(state==='pause'){if(CALIB){if(CALIB.step>=2||!navigator.getGamepads)CALIB=null;return}for(let i=0;i<9;i++){const yy=170+i*34;if(y>yy-25&&y<yy+9&&x>260&&x<700){pI=i;pauseAct(i,x>480?1:-1);break}}}}
+ else if(state==='pause'){if(CALIB){if(CALIB.step>=2||!navigator.getGamepads)CALIB=null;return}for(let i=0;i<10;i++){const yy=160+i*31;if(y>yy-25&&y<yy+9&&x>260&&x<700){pI=i;pauseAct(i,x>480?1:-1);break}}}}
 function drawPauseExtra(){
  if(CALIB){ctx.fillStyle='#08030a';ctx.fillRect(0,0,W,H);T('RIGHT STICK SETUP',W/2,150,34,'#fff');T(CALIB.msg||'',W/2,230,20,CALIB.step>=2?'#7fe39a':'#ffd36a');
   T('This teaches the game which stick on YOUR controller plays the C buttons.',W/2,290,14,'#b09c9e');T('Live axes: '+(CALIB.live||'-'),W/2,340,13,'#9fe8ff');T('Esc / Start to cancel',W/2,420,14,'#b09c9e');return}
@@ -1909,7 +1909,7 @@ function drawHeroCreator(){drawForgeOverlay('THE SOUL FORGE','Build your hero. T
 function drawEnding(){drawForgeOverlay('THE FIRST THREE REALMS','You have finished the tutorial. This was only the tutorial.');
  T('All your skills will be lost.',W/2,210,25,'#ffb3c4');T('Your journey is only beginning.',W/2,255,18,'#fff');T('The gun, ocarina and learned abilities fade away.',W/2,290,15,'#c9b7c4');T('Press ENTER / A or tap to create your character',W/2,375,17,'#9fe8ff');}
 function drawOpenWorldIntro(){drawForgeOverlay('THE HOLLOW IS OPEN','The tutorial is over. Explore, hunt, and forge your legend.');T('Your class: '+HERO_CLASSES[heroClass].name,W/2,205,22,'#fff');T('The blade remains. New weapons and firearms can be discovered here.',W/2,250,15,'#d9c7d2');T('Defeat roaming packs, seek boss arenas, and uncover hidden rooms.',W/2,282,15,'#d9c7d2');T('Press ENTER / A or tap to enter the open world',W/2,375,17,'#9fe8ff');}
-{const _stepV9=step;step=function(dt){if(state==='play')_stepV9(dt);if(campaignMode==='tutorial'&&realm>3&&state==='play'){campaignMode='ending';state='ending';endingT=0;realm=3;for(const q of PL){q.inv=[START];q.wi=0;q.WP=START;q.P.inv=0;q.P.sk=null;q.sk=null;q.P.dtMeter=0;q.P.dtT=0;q.P.hp=q.P.max;} }} }
+{const _stepV9=step;step=function(dt){if(state==='play')_stepV9(dt);if(campaignMode==='tutorial'&&realm>3&&state==='play'){campaignMode='ending';state='ending';endingT=0;realm=3; }} }
 {const _renderV9=render;render=function(){_renderV9();if(state==='ending')drawEnding();else if(state==='creator')drawHeroCreator();else if(state==='openworldIntro')drawOpenWorldIntro();else if(state==='play'&&campaignMode==='openworld'){ctx.fillStyle='rgba(10,30,18,.75)';ctx.fillRect(W/2-88,40,176,23);T('OPEN WORLD  •  '+HERO_CLASSES[heroClass].name,W/2,56,11,'#b7ffb5')}}}
 
 
@@ -3588,7 +3588,7 @@ const CL={
  wander:["Hm. What's this?","Practice makes perfect.","*whistles*","These ruins are older than they look.","I swear that wall just moved."],
  back:["Back to it!","Oh! You're back.","Finally. Let's go!","There you are. Where were we?"],
  danger:["Uh, partner? We've got company!","Hey! Wake up! Demons!","A little help here?!"],
- lore:["I don't remember much before the Hollow. Just fire. And a voice.","Blue fire, red fire... the Hollow burns every color.","Someday I'll find out who built these ruins.","If we ever reach the open world, bring snacks.","Tip: press the skill again when the ring flashes gold. Trust me.","Golden statues love red orbs. So do I, honestly."]};
+ lore:["I don't remember much before the Hollow. Just fire. And a voice.","Blue fire, red fire... the Hollow burns every color.","Someday I'll find out who built these ruins.","If we ever get out of the Hollow, I'm buying the snacks.","Tip: press the skill again when the ring flashes gold. Trust me.","Golden statues love red orbs. So do I, honestly."]};
 const WOP={Sword:"Simple, sharp, never lets me down.",Greatsword:"Heavy. Every swing feels like an earthquake.",'Twin Blades':"Two blades, twice the style.",Spear:"Long reach. They never see it coming.",Scythe:"A little dramatic? Maybe. Effective? Definitely."};
 function compFact(q){const P=q.P,wt=wtype(q.WP||WP),h=new Date().getHours(),m=String(new Date().getMinutes()).padStart(2,'0');
  const area=q.room&&q.room.th!=null?['the Whispering Woods','the Sunken Ruins','the Violet Crypt','the Hellfire Depths'][q.room.th]||'this place':'this place';
@@ -3751,7 +3751,7 @@ const VPAL={coat:'#1c2340',coatD:'#0b0f22',coatL:'#34406e',trim:'#8fb4ff',shirt:
 const VES={e:null,say:null,saidHalf:false};
 function vSay(txt,dur){VES.say={txt,t:0,dur:dur||Math.max(2.6,txt.length*.07+1.4)}}
 /* the intro figure is Vesper: dark coat, black hair */
-{const _ih=introHero;introHero=function(x,y,k,yaw,anchor,t){const rp=rigPal;rigPal=()=>Object.assign({},VPAL);try{_ih(x,y,k,yaw,anchor,t)}finally{rigPal=rp}}}
+{const _ih=introHero;introHero=function(x,y,k,yaw,anchor,t){const rp=rigPal;rigPal=()=>Object.assign({},window.__ihPal||VPAL);try{_ih(x,y,k,yaw,anchor,t)}finally{rigPal=rp}}}
 function spawnVesper(R){const cy=(A.y1+A.y2)/2,e=mk('imp',A.x1+R.w*.62,cy,0);
  Object.assign(e,{t:'vesper',name:VNAME,r:20,hp:0,st:'spawn',tm:2.6,yw:Math.PI,act:'',at:0,cd:1.2,phase:1,guard:0,rg:null,ghost:0,z:0});
  const hp=Math.round(70*(1+(realm-1)*.45)*DIF.hp*(1+.45*(PL.length-1)));e.hp=e.mx=hp;enemies.push(e);VES.e=e;VES.e.room=R;VES.saidHalf=false;
@@ -4266,7 +4266,7 @@ function odHit(kind,vol,t0){const a=odAC();if(!a)return;try{const t=(t0||a.curre
 function odChord(fs,d,type,v){for(const f of fs)sfx(f,d,type,v)}
 
 /* ---------- adaptive battle drums (16ths at the music tempo) ---------- */
-setInterval(()=>{try{if(!mus||state!=='play'||!OD.on)return;const a=odAC();if(!a||a.state!=='running')return;
+setInterval(()=>{try{if(!mus||state!=='play'||!OD.on||(typeof fxL==='function'?fxL():2)<1)return;const a=odAC();if(!a||a.state!=='running')return;
  const rooms=PL.map(q=>q.room).filter(R=>R&&R.B),en=rooms.some(R=>(R===curR?enemies:R.B.enemies).some(e=>!e.dead)),
   boss=rooms.some(R=>(R===curR?enemies:R.B.enemies).some(e=>(e.t==='boss'||e.t==='vesper')&&!e.dead&&e.st!=='spawn')),
   q0=PL[0],r=q0?rkOf(q0===cur?style:q0.style||0):0,s=OD.s16=(OD.s16+1)%16,slow=OD.slowT>0||OD.wt>0,V=.11;
@@ -4336,7 +4336,7 @@ function odTick(dt){
  OD.lt=Math.max(0,OD.lt-dt*3)}
 
 function odIgnite(q){const sv=cur,sr=curR;if(!q.room.B)return;useR(q.room);use(q);const p=q.P;
- rings.push({x:p.x,y:p.y,t:.7,m:.7,sc:260});rings.push({x:p.x,y:p.y,t:.45,m:.45,sc:150});burst(p.x,p.y,40,'#ff7a2a',380);shake=Math.max(shake,14);
+ rings.push({x:p.x,y:p.y,t:.7,m:.7,sc:260});if((typeof fxL==='function'?fxL():2)>0){rings.push({x:p.x,y:p.y,t:.45,m:.45,sc:150});burst(p.x,p.y,40,'#ff7a2a',380);shake=Math.max(shake,14)}
  for(const e of enemies){if(e.dead||e.st==='spawn'||e.t==='boss'||e.t==='vesper')continue;const d=dist(p,e)||1;if(d<170){e.kx=(e.x-p.x)/d*520;e.ky=(e.y-p.y)/d*520;e.stun=Math.max(e.stun||0,.4)}}
  say(p.x,p.y-80,'INFERNO','#ffb04a');flushP();if(sv)use(sv);if(sr&&sr.B)useR(sr);
  odChord([65,98,130],.6,'sawtooth',.05);odHit('boom',.25);
@@ -4346,7 +4346,7 @@ function odBolt(){const pts=[];let x=rnd(120,W-120),y=0;pts.push([x,y]);while(y<
 
 /* ---------- kill-cam and room clear ---------- */
 {const _k21=kill;kill=function(e){const was=e&&e.dead;_k21(e);if(!e||was)return;try{
- const b=room&&room.B;if(b){b.shd=b.shd||[];const n=e.t==='boss'?46:e.t==='brute'?18:10,hue=e.t==='boss'?e.hue||0:{imp:350,archer:220,brute:5,wisp:260}[e.t]||0;
+ const b=room&&room.B;if(b){b.shd=b.shd||[];const n=Math.ceil((e.t==='boss'?46:e.t==='brute'?18:10)*[.3,.6,1][(typeof fxL==='function'?fxL():2)]),hue=e.t==='boss'?e.hue||0:{imp:350,archer:220,brute:5,wisp:260}[e.t]||0;
   for(let i=0;i<n;i++){const a=rnd(0,6.283),v=rnd(60,e.t==='boss'?420:260);b.shd.push({x:e.x,y:e.y,z:rnd(10,e.t==='boss'?90:40),vx:Math.cos(a)*v,vy:Math.sin(a)*v*.7,vz:rnd(120,420),a:rnd(0,6),va:rnd(-14,14),s:rnd(3,e.t==='boss'?10:6),t:rnd(.8,1.6),h:hue+rnd(-20,20),l:rnd(45,75)})}}
  OD.lastKill={x:e.x,y:e.y,R:room,t:time};
  if(e.t==='boss'&&!odTut()){
@@ -4447,9 +4447,9 @@ function odPost(){
  ctx.save();ctx.setTransform(1,0,0,1,0,0);
  /* film grade: soft vignette, deeper in the Hollow */
  const th=PL[0]&&PL[0].room?PL[0].room.th:0;
- const vg=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.95);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,th===3?'rgba(40,0,0,.5)':'rgba(0,0,0,.38)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+ const vg=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.95);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,th===3?'rgba(40,0,0,'+((typeof fxL==='function'?fxL():2)?.5:.3)+')':'rgba(0,0,0,'+((typeof fxL==='function'?fxL():2)?.38:.24)+')');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
  /* drifting embers in front of everything */
- if(play){const cols=['255,210,120','180,220,255','220,160,255','255,120,50'][th]||'255,200,120';if(OD.embers.length<(th===3?46:26))OD.embers.push({x:rnd(0,W),y:H+10,v:rnd(14,40),s:rnd(1,2.6),ph:rnd(0,6),a:rnd(.25,.7)});
+ if(play&&(typeof fxL==='function'?fxL():2)>0){const cols=['255,210,120','180,220,255','220,160,255','255,120,50'][th]||'255,200,120';if(OD.embers.length<(th===3?46:26)*((typeof fxL==='function'?fxL():2)>1?1:.5))OD.embers.push({x:rnd(0,W),y:H+10,v:rnd(14,40),s:rnd(1,2.6),ph:rnd(0,6),a:rnd(.25,.7)});
   ctx.globalCompositeOperation='lighter';for(const m of OD.embers){m.y-=m.v/60*OD.ts;m.x+=Math.sin(time*1.3+m.ph)*.4;ctx.fillStyle='rgba('+cols+','+m.a+')';ctx.fillRect(m.x,m.y,m.s,m.s)}
   OD.embers=OD.embers.filter(m=>m.y>-10);ctx.globalCompositeOperation='source-over'}
  /* lightning */
@@ -4457,14 +4457,15 @@ function odPost(){
   if(OD.bolt&&OD.lt>.6){ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(220,230,255,'+OD.lt+')';ctx.shadowColor='#9fb4ff';ctx.shadowBlur=18;ctx.lineWidth=3;ctx.beginPath();OD.bolt.pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
    if(OD.bolt.br){const p=OD.bolt.pts[OD.bolt.br.i];ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0]+OD.bolt.br.dx*40,p[1]+50)}ctx.stroke();ctx.shadowBlur=0;ctx.globalCompositeOperation='source-over'}}
  /* witch time: cold, desaturated world and a clock ring */
- if(OD.wt>0){const a=Math.min(1,OD.wt*2,(2.4-OD.wt)*6);ctx.globalAlpha=a;ctx.globalCompositeOperation='saturation';ctx.fillStyle='hsl(0,0%,50%)';ctx.globalAlpha=a*.6;ctx.fillRect(0,0,W,H);
+ if(OD.wt>0&&(typeof fxL==='function'?fxL():2)<2){const a=Math.min(1,OD.wt*2,(2.4-OD.wt)*6);ctx.globalAlpha=a*.13;ctx.fillStyle='#4a8bff';ctx.fillRect(0,0,W,H);ctx.globalAlpha=a*.8;T('WITCH TIME',W/2,92,13,'#bfe6ff');ctx.globalAlpha=1}
+ else if(OD.wt>0){const a=Math.min(1,OD.wt*2,(2.4-OD.wt)*6);ctx.globalAlpha=a;ctx.globalCompositeOperation='saturation';ctx.fillStyle='hsl(0,0%,50%)';ctx.globalAlpha=a*.6;ctx.fillRect(0,0,W,H);
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=a*.16;ctx.fillStyle='#2a6bff';ctx.fillRect(0,0,W,H);ctx.globalAlpha=a;
   ctx.strokeStyle='rgba(160,220,255,.55)';ctx.lineWidth=2;const R=Math.min(W,H)*.46,cx=W/2,cy=H/2;ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.stroke();
   for(let i=0;i<12;i++){const g=i/12*6.283;ctx.beginPath();ctx.moveTo(cx+Math.cos(g)*(R-10),cy+Math.sin(g)*(R-10));ctx.lineTo(cx+Math.cos(g)*R,cy+Math.sin(g)*R);ctx.stroke()}
   const hd=-Math.PI/2+(1-OD.wt/2.4)*6.283;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(hd)*R*.2,cy+Math.sin(hd)*R*.2);ctx.stroke();
   T('WITCH TIME',W/2,92,18,'#bfe6ff');ctx.globalAlpha=1}
  /* heartbeat */
- if(OD.beat>0||PL.some(q=>odHuman(q)&&!q.P.dead&&q.P.hp<=q.P.max*.25)){const a=.18+OD.beat*.35;const g=ctx.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.85);g.addColorStop(0,'rgba(120,0,10,0)');g.addColorStop(1,'rgba(160,0,20,'+a+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+ if((typeof fxL==='function'?fxL():2)>0&&(OD.beat>0||PL.some(q=>odHuman(q)&&!q.P.dead&&q.P.hp<=q.P.max*.25))){const a=(.18+OD.beat*.35)*((typeof fxL==='function'?fxL():2)>1?1:.45);const g=ctx.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.85);g.addColorStop(0,'rgba(120,0,10,0)');g.addColorStop(1,'rgba(160,0,20,'+a+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
  /* speed lines toward the focus */
  if(OD.lines>0&&!OD.rm){const c=F||odFocus()||{x:W/2,y:H/2};ctx.globalAlpha=Math.min(1,OD.lines*3)*.55;ctx.fillStyle='#fff';
   for(let i=0;i<46;i++){const g=Math.random()*6.283,r0=rnd(140,240),r1=r0+rnd(160,420),w=rnd(.004,.014);ctx.beginPath();ctx.moveTo(c.x+Math.cos(g)*r0,c.y+Math.sin(g)*r0);ctx.lineTo(c.x+Math.cos(g+w)*r1,c.y+Math.sin(g+w)*r1);ctx.lineTo(c.x+Math.cos(g-w)*r1,c.y+Math.sin(g-w)*r1);ctx.closePath();ctx.fill()}
@@ -4719,6 +4720,121 @@ const HAMN=['Mountain Breaker','Doom Maul','Anvil of Ash','Thunder Maul','Grave 
 {const _spr23=solPickRoom;solPickRoom=function(s,r){if(typeof GA!=='undefined'&&GA.on)return null;return _spr23(s,r)}}
 
 /* ====================================================================
+   v24 - calmer screen, the story ending, in-app updates, a new enemy
+   and a new weapon type.
+   - EFFECTS setting (Settings menu): CALM (default) / NORMAL / FULL.
+     CALM: no flashes, zooms, letterboxes, speed lines, lightning, red
+     heartbeat screen or battle drums; less shake and fewer particles.
+   - The "open world / create your character" after the last realm is
+     gone. Beating realm 3 now ends the brothers' story, then the title.
+   - Updates: the Android and Windows apps check GitHub for a newer build
+     and show UPDATE on the title screen; picking it downloads and
+     installs it (saves are kept).
+   - New enemy: the HELLHOUND (realm 2+), a fast molten dog that lunges.
+   - New weapon type: DEMON CLAWS (uses the Twin Blades moves).
+   ==================================================================== */
+
+/* ---------- EFFECTS level ---------- */
+const FX={lv:0,names:['CALM','NORMAL','FULL'],rmOS:!!OD.rm};
+try{const v=localStorage.getItem('hh_fx');if(v!==null&&v!=='')FX.lv=clamp(Math.round(+v)||0,0,2)}catch(e){}
+function fxL(){return FX.lv}
+function fxSet(l){FX.lv=(l+3)%3;try{localStorage.setItem('hh_fx',String(FX.lv))}catch(e){}OD.rm=FX.rmOS||FX.lv<2;if(FX.lv===0){OD.lines=0;OD.imp=0;OD.lt=0;OD.card=null;OD.lbT=0;OD.zT=1}}
+fxSet(FX.lv);
+{const _pi24=pauseItems;pauseItems=function(){const L=_pi24();L.push(['EFFECTS','< '+FX.names[FX.lv]+' >',FX.lv===0?'#9fe8ff':FX.lv===1?'#ffe08a':'#ff8aa0']);return L}}
+{const _pa24=pauseAct;pauseAct=function(i,dir){if(i===9){fxSet(FX.lv+(dir||1));sfx(600,.05,'triangle',.05);return}_pa24(i,dir)}}
+/* cinematics: none when calm, no zoom / flashes / speed lines when normal */
+{const _oc24=odCine;odCine=function(o){const L=fxL();if(L===0)return;if(L===1)o=Object.assign({},o,{zoom:1,imp:0,lines:0,lb:Math.min(o.lb||0,.45)});return _oc24(o)}}
+/* less shake, softer flashes, fewer particles */
+{const _bu24=burst;burst=function(x,y,n,c,s){const L=fxL();return _bu24(x,y,L>=2?n:Math.max(1,Math.ceil(n*(L?.7:.4))),c,s)}}
+{const _st24=step;step=function(dt){_st24(dt);const L=fxL();if(L<2){shake=Math.min(shake,L?9:4);flash=Math.min(flash,L?.5:.22)}if(L===0){OD.lines=0;OD.imp=0;OD.lt=0}}}
+
+/* ---------- the story ending (replaces the old open-world handoff) ---------- */
+function endDone(){try{PROG.cleared=(PROG.cleared||0)+1;saveProg()}catch(e){}campaignMode='tutorial';reset();state='title';TS2.t=0;TS2.cur=0}
+function drawEnding(){const t=endingT,beat=PROG.vesperBeat;ctx.save();ctx.setTransform(1,0,0,1,0,0);
+ ctx.fillStyle='#050208';ctx.fillRect(0,0,W,H);const u=t+30;try{ruins(u);embers(u,22,'rgba(255,150,90,A)',5)}catch(e){}
+ const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(5,2,8,.2)');g.addColorStop(1,'rgba(5,2,8,.85)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ const heroes=beat?[[-130,RPAL[0],.3],[0,null,0],[130,RPAL[1],-.3]]:[[-70,RPAL[0],.25],[70,RPAL[1],-.25]];
+ for(const [dx,pal,yw] of heroes){try{window.__ihPal=pal;introHero(W/2+dx,H*.98,1.12,-Math.PI/2+yw,'feet',u)}catch(e){}finally{window.__ihPal=null}}
+ const lines=beat?["The Hollow falls silent.","Three brothers fell into the Hollow.","Three walk out.","Ryn, Sol, and Vesper, under the same sky again."]
+  :["The Hollow falls silent.","Three brothers fell into the Hollow.","Only two walk out.","Somewhere behind a tune door in the last realm, Vesper still waits."];
+ const a=s=>clamp((t-s)/1.2,0,1);
+ ctx.globalAlpha=a(.3);chromeText('THE END',W/2,110,46);ctx.globalAlpha=1;
+ lines.forEach((l,i)=>{ctx.globalAlpha=a(1.4+i*1.6);T(l,W/2,170+i*34,i===3?16:20,i===3?(beat?'#9fe8ff':'#ffb3c4'):'#f2ecf4')});
+ ctx.globalAlpha=a(8.2);T('Thank you for playing Hellfire Hollow.',W/2,302,15,'#d8c8e0');
+ if(t>4&&Math.floor(t*2)%2){ctx.globalAlpha=1;T('Press ENTER / A or tap to return to the title',W/2,H-24,15,'#9fe8ff')}
+ ctx.restore()}
+/* old saves that were made in the removed open world keep playing as the normal story */
+{const _lg24=loadGame;loadGame=function(i){const r=_lg24(i);try{if(campaignMode==='openworld'||campaignMode==='ending'){campaignMode='tutorial';if(state!=='play')state='play'}}catch(e){}return r}}
+
+/* ---------- updates (Android and Windows apps) ---------- */
+const UPD={avail:0,build:0,cur:0,notes:'',stage:'',p:0,msg:'',plat:'',toastT:0,told:0};
+window.__hhUpdPush=function(d){try{if(!d||typeof d!=='object')return;Object.assign(UPD,d);if(UPD.avail&&!UPD.told){UPD.told=1;UPD.toastT=7}}catch(e){}};
+if(window.__hhUpdQ)try{window.__hhUpdPush(window.__hhUpdQ)}catch(e){}
+function updInit(){try{if(window.HHAndroid){UPD.plat='android';UPD.cur=+HHAndroid.build()||0;HHAndroid.check()}else if(window.hhNative&&hhNative.upd){UPD.plat='pc';hhNative.upd.on(d=>window.__hhUpdPush(d));hhNative.upd.check()}}catch(e){}}
+if(typeof setTimeout==='function')setTimeout(updInit,1500);
+function updInstall(){if(UPD.stage==='dl'||UPD.stage==='ready')return;UPD.stage='dl';UPD.p=0;UPD.msg='';
+ try{if(UPD.plat==='android')HHAndroid.install();else if(UPD.plat==='pc')hhNative.upd.install();else{UPD.stage='err';UPD.msg='Updates work in the Android and Windows apps.'}}catch(e){UPD.stage='err';UPD.msg='Could not start the update.'}}
+{const _ti24=tItems;tItems=function(){const L=_ti24();if(UPD.avail)L.unshift(['UPDATE','Install the new version (build '+UPD.build+'). Your saves stay.'+(UPD.notes?'  New: '+String(UPD.notes).slice(0,70):'')]);return L}}
+{const _ta24=tAct;tAct=function(i,dir){const it=tItems()[i];if(it&&it[0]==='UPDATE'){sfx(880,.08,'triangle',.06);updInstall();return}return _ta24(i,dir)}}
+{const _tg24=tGap;tGap=function(n){return n>=10?[240,25]:_tg24(n)}}
+function updPanel(x,y,w){const h=UPD.stage?78:60;ctx.save();ctx.globalAlpha=.94;ctx.fillStyle='rgba(20,12,4,.88)';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#ffcf5a';ctx.lineWidth=1.5;ctx.strokeRect(x+.5,y+.5,w-1,h-1);ctx.globalAlpha=1;
+ T('UPDATE AVAILABLE',x+w/2,y+20,15,'#ffd36a');T('Build '+UPD.build+(UPD.cur?'  (you have '+UPD.cur+')':''),x+w/2,y+38,11,'#f2e6d0');
+ let s='Choose UPDATE on the title menu';const st=UPD.stage;
+ if(st==='dl')s='Downloading... '+Math.round((UPD.p||0)*100)+'%';else if(st==='confirm')s='Tap INSTALL / UPDATE on the Android prompt';else if(st==='perm')s='Allow installs from Hellfire Hollow, then choose UPDATE again';
+ else if(st==='ready')s='Restarting to finish the update...';else if(st==='page')s='Download page opened in your browser';else if(st==='err')s=UPD.msg||'Update failed. Check your internet and try again.';
+ T(s,x+w/2,y+56,10,st==='err'?'#ffb0c0':'#9fe8ff');
+ if(st==='dl'){ctx.fillStyle='#2a2010';ctx.fillRect(x+14,y+64,w-28,6);ctx.fillStyle='#ffcf5a';ctx.fillRect(x+14,y+64,(w-28)*clamp(UPD.p||0,0,1),6)}ctx.restore()}
+{const _dt24=drawTitle2;drawTitle2=function(){_dt24();ctx.save();ctx.setTransform(1,0,0,1,0,0);
+ if(UPD.avail)updPanel(W-262,12,250);
+ if(UPD.cur){ctx.globalAlpha=.55;T('Build '+UPD.cur,40,H-10,10,'#b8b0c0')}
+ ctx.restore()}}
+{const _rn24=render;render=function(){_rn24();if(state==='play'&&UPD.toastT>0){UPD.toastT-=1/60;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=Math.min(1,UPD.toastT);ctx.fillStyle='rgba(20,12,4,.85)';ctx.fillRect(W/2-190,58,380,26);T('Update available: install it from the title screen',W/2,76,12,'#ffd36a');ctx.restore()}}}
+
+/* ---------- NEW ENEMY: HELLHOUND (a fast molten dog; uses the imp's chase and lunge) ---------- */
+{const _mk24=mk;mk=function(t,x,y,delay){const e=_mk24(t,x,y,delay);if(t==='imp'&&realm>=2&&!(typeof TUT!=='undefined'&&TUT.on)&&Math.random()<.32){e.hound=1;e.sp*=1.45;e.hp=e.mx=e.hp+2;e.r=14}return e}}
+function drawHound(e,w){
+ const body=w?'#fff':'#2a1a1c',body2=w?'#ddd':'#120a0c',lava=w?'#fff':'#ff6a2a',bone=w?'#fff':'#e8dcc4',wd_=e.st==='wind',lu=e.st==='lunge',ph=(e.ph3||0)*1.4,mv=Math.min(1,(e.sp3||0)/2.5);
+ const V=m3V(e,0),K=V.k,Pp=[],bob=Math.abs(Math.sin(ph))*2.5*mv,crouch=wd_?-5:0,stretch=lu?6:0,open=wd_?.6:lu?1:.15;
+ /* four legs, trotting */
+ for(const [fx,sd,o] of [[10,-1,0],[10,1,Math.PI],[-12,-1,Math.PI],[-12,1,0]]){const g=Math.sin(ph+o)*8*mv,lf=Math.max(0,Math.cos(ph+o))*4*mv;
+  Pp.push({v:[fx+g*.3,sd*7,8],f:S=>{const hip=S([fx+(fx>0?stretch:-stretch*.5),sd*7,24+bob+crouch]),kn=S([fx+g*.6+(fx>0?3:-4),sd*8,13+lf+crouch*.4]),ft=S([fx+g,sd*8,lf]);
+   tube(hip,kn,4*K,3*K,body,null);tube(kn,ft,3*K,2.2*K,body2,null);ballT(ft[0],ft[1],2.6*K,body2,'#000',false);spike3(ft,S([fx+g+5,sd*8,0]),1.8*K,bone)}})}
+ /* tail with an ember tip */
+ Pp.push({v:[-26,0,26],f:S=>{const t=Math.sin(time*7+e.x)*5;tube(S([-18,0,26+bob]),S([-30,t*.5,32+bob]),3.2*K,2.2*K,body,null);tube(S([-30,t*.5,32+bob]),S([-40,t,38+bob]),2.2*K,1.2*K,body,null);const tp=S([-40,t,38+bob]);glow3(tp[0],tp[1],2.6*K,lava)}});
+ /* body: chest and haunch with glowing cracks and back spines */
+ Pp.push({v:[0,0,28],f:S=>{const a=S([-14-stretch*.5,0,26+bob+crouch*.5]),b=S([12+stretch,0,28+bob+crouch]);tube(a,b,10*K,12*K,body,body2);
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle=lava;ctx.lineWidth=1.3*K;ctx.globalAlpha=.75+.25*Math.sin(time*6+e.y);ctx.beginPath();const c1=S([-6,-3,34+bob]),c2=S([0,1,30+bob]),c3=S([6,-2,35+bob]),c4=S([2,4,24+bob]);ctx.moveTo(c1[0],c1[1]);ctx.lineTo(c2[0],c2[1]);ctx.lineTo(c3[0],c3[1]);ctx.moveTo(c2[0],c2[1]);ctx.lineTo(c4[0],c4[1]);ctx.stroke();ctx.restore();
+  for(let i=0;i<5;i++)spike3(S([-12+i*6,0,36+bob+crouch*.5]),S([-16+i*6,0,45+bob-i*.5]),3*K,bone)}});
+ /* head: skull, snapping jaw, horns, burning eyes */
+ const hx=20+stretch,hz=34+bob+crouch;
+ Pp.push({v:[hx+4,0,hz],f:S=>{const n=S([hx-6,0,hz-2]),h=S([hx,0,hz]);tube(n,h,6*K,6.5*K,body,null);ballT(h[0],h[1],7.5*K,body,body2);
+  const sn=S([hx+10,0,hz-1]);tube(h,sn,5*K,3.4*K,body,null);const jw=S([hx+9,0,hz-6-open*6]);tube(S([hx+1,0,hz-4]),jw,3.6*K,2.4*K,body2,null);
+  if(open>.3){ctx.save();ctx.globalCompositeOperation='lighter';const m=S([hx+8,0,hz-4-open*3]);const g=ctx.createRadialGradient(m[0],m[1],0,m[0],m[1],7*K);g.addColorStop(0,'rgba(255,220,140,.9)');g.addColorStop(1,'rgba(255,80,20,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(m[0],m[1],7*K,0,7);ctx.fill();ctx.restore()}
+  for(const sd of[-1,1]){spike3(S([hx-1,sd*4,hz+5]),S([hx-9,sd*8,hz+13]),2.6*K,bone);const ey=S([hx+5,sd*3.2,hz+2]);eyeG(ey[0],ey[1],1.7*K,'#ffb030');spike3(S([hx+9,sd*1.6,hz-2]),S([hx+9,sd*1.6,hz-5]),1*K,'#fff')}}});
+ m3Draw(V,Pp)}
+{const _mi24=M3D.imp;M3D.imp=function(e,w){if(e.hound)return drawHound(e,w);return _mi24(e,w)}}
+/* the hound's "!" sits lower than an imp's */
+
+/* ---------- NEW WEAPON TYPE: DEMON CLAWS (Twin Blades moves) ---------- */
+WT.push({t:'Demon Claws',dm:.62,rc:.95,sp:.6,ar:.85});
+{const _wt24=wtype;wtype=function(w){return w&&w.t==='Demon Claws'?'Twin Blades':_wt24(w)}}
+const CLAWN=['Hellhound Fangs','Ripper Talons','Ash Claws','Night Rakers','Crimson Hooks','Grave Talons'];
+{const _gw24=genWeapon;genWeapon=function(min){const w=_gw24(min);if(w&&w.t==='Demon Claws')w.name=pick(CLAWN);return w}}
+{const _dw24=drawWeaponModel;drawWeaponModel=function(w,wt,X,S,side){
+ if(wt!=='Twin Blades'||X.noKat||!(typeof WP!=='undefined'&&WP&&WP.t==='Demon Claws'))return _dw24(w,wt,X,S,side);
+ const k=X.k,tint=X.tint,dtO=X.dtOn,o=S(w.o),t=S(w.tip),col=X.wcol||'#cfe6ff',glow=dtO?'#ff4d6d':col;
+ const dx=t[0]-o[0],dy=t[1]-o[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,nx=-uy,ny=ux,len=L*.78;
+ /* armored gauntlet */
+ const g0=[o[0]-ux*5*k,o[1]-uy*5*k],gp=[[g0[0]+nx*4*k,g0[1]+ny*4*k],[o[0]+ux*5*k+nx*5*k,o[1]+uy*5*k+ny*5*k],[o[0]+ux*5*k-nx*5*k,o[1]+uy*5*k-ny*5*k],[g0[0]-nx*4*k,g0[1]-ny*4*k]];
+ rpoly(gp,tint||'#3a3040',k,tint,1.6);
+ /* three hooked blades */
+ for(let i=-1;i<=1;i++){const a=i*.2,ca=Math.cos(a),sa=Math.sin(a),bx=ux*ca-uy*sa,by=ux*sa+uy*ca,bnx=-by,bny=bx,base=[o[0]+bx*4*k+nx*i*2.6*k,o[1]+by*4*k+ny*i*2.6*k],tip=[base[0]+bx*len,base[1]+by*len],mid=[base[0]+bx*len*.55+bnx*3*k,base[1]+by*len*.55+bny*3*k];
+  if(!tint){ctx.save();ctx.globalAlpha*=.25;ctx.strokeStyle=glow;ctx.lineWidth=4.5*k;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(base[0],base[1]);ctx.quadraticCurveTo(mid[0],mid[1],tip[0],tip[1]);ctx.stroke();ctx.restore()}
+  ctx.beginPath();ctx.moveTo(base[0]+bnx*1.6*k,base[1]+bny*1.6*k);ctx.quadraticCurveTo(mid[0]+bnx*1.6*k,mid[1]+bny*1.6*k,tip[0],tip[1]);ctx.quadraticCurveTo(mid[0]-bnx*.6*k,mid[1]-bny*.6*k,base[0]-bnx*1.2*k,base[1]-bny*1.2*k);ctx.closePath();
+  if(!tint){ctx.lineWidth=1.3;ctx.strokeStyle=OUTC;ctx.stroke()}ctx.fillStyle=tint||(dtO?'#ffd0d6':'#e4e8f0');ctx.fill()}
+ if(!tint){const k_=[o[0]+ux*2*k,o[1]+uy*2*k];glow3(k_[0],k_[1],1.8*k,glow)}}}
+
+/* ====================================================================
    v11 SAFETY NET - one glitch can never freeze or black out the game again.
    (A single bad number used to make the canvas throw inside the frame
    loop, which stopped the loop for good: black screen, no touch, music
@@ -4801,7 +4917,7 @@ let last=performance.now(),lastMx=0;
 function frame(now){
  const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
  INP=readInputs();const I=INP[0],J=INP[1];
- if(state==='ending'){endingT+=dt;if(I.confirm||I.pause||J.confirm){state='creator';forgeCursor=0;}render();requestAnimationFrame(frame);return}
+ if(state==='ending'){endingT+=dt;if(endingT>4&&(I.confirm||I.pause||J.confirm)){endDone()}render();requestAnimationFrame(frame);return}
  if(state==='creator'){const stepLook=(dir)=>{const key=['hair','skin','eyes'][forgeCursor%3],n=LOOKS[key].length;heroLook[key]=(heroLook[key]+dir+n)%n};if(Math.abs(I.mx)>.6&&Math.abs(lastMx)<=.6)heroClass=(heroClass+(I.mx>0?1:4))%5;if(Math.abs(I.my)>.6&&Math.abs(lMy)<=.6)forgeCursor=(forgeCursor+(I.my>0?1:2))%3;if(I.atk||I.dash){stepLook(I.mx<0?-1:1)}if(I.confirm||I.pause||J.confirm){forgeApply();campaignMode='openworld';realm=4;newRealm();state='openworldIntro';}lastMx=I.mx;lMx=I.mx;lMy=I.my;render();requestAnimationFrame(frame);return}
  if(state==='openworldIntro'){if(I.confirm||I.pause||J.confirm){state='play';banner={t:3,txt:'THE HOLLOW AWAITS'};}render();requestAnimationFrame(frame);return}
  if(state!=='play'){ocOff(0);ocOff(1)}
@@ -4811,7 +4927,7 @@ function frame(now){
  else if(state==='over'){overT+=dt;if(overT>1&&(I.confirm||I.pause||I.enter||J.confirm)){reset();state='play'}}
  else if(state==='pause'&&CALIB){calibTick(I)}
  else if(state==='pause'){
-  if(Math.abs(I.my)>.6&&Math.abs(lMy)<=.6){pI=(pI+(I.my>0?1:8))%9;sfx(500,.04,'square',.04)}
+  if(Math.abs(I.my)>.6&&Math.abs(lMy)<=.6){pI=(pI+(I.my>0?1:9))%10;sfx(500,.04,'square',.04)}
   if(Math.abs(I.mx)>.6&&Math.abs(lMx)<=.6&&(pI===1||pI===3||pI===4))pauseAct(pI,I.mx>0?1:-1);
   if(I.pause||J.pause)state='play';else if(I.confirm||J.confirm)pauseAct(pI,1)}
  else if(I.pause||I.enter||J.pause){state='pause';pI=0}

@@ -1,7 +1,20 @@
 package com.hellfirehollow.game;
 
 import android.app.Activity;
+import android.app.PendingIntent;
+import android.content.Intent;
+import android.content.pm.PackageInstaller;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
+import android.webkit.JavascriptInterface;
+import org.json.JSONObject;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.KeyEvent;
@@ -16,6 +29,129 @@ import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
     private WebView web;
+
+    // ---------- in-app updates ----------
+    // The newest build is published on GitHub Releases. version.json says its build number;
+    // if it is higher than this app's, the game shows UPDATE on the title screen.
+    private static final String REL = "https://github.com/wessage/hellfire-hollow/releases/latest/download/";
+    private volatile boolean installing = false;
+
+    private int myBuild() {
+        try {
+            if (Build.VERSION.SDK_INT >= 28) return (int) getPackageManager().getPackageInfo(getPackageName(), 0).getLongVersionCode();
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+        } catch (Exception e) { return 0; }
+    }
+
+    private void push(final String json) {
+        runOnUiThread(new Runnable() { @Override public void run() {
+            if (web != null) web.evaluateJavascript("(function(d){if(window.__hhUpdPush)window.__hhUpdPush(d);else window.__hhUpdQ=d})(" + json + ")", null);
+        }});
+    }
+
+    private HttpURLConnection open(String url) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setInstanceFollowRedirects(true);
+        c.setConnectTimeout(10000);
+        c.setReadTimeout(20000);
+        c.setRequestProperty("User-Agent", "HellfireHollow-Android");
+        // GitHub sends release files through a redirect to another host; follow it by hand if needed.
+        for (int i = 0; i < 5; i++) {
+            int code = c.getResponseCode();
+            if (code >= 300 && code < 400) {
+                String loc = c.getHeaderField("Location");
+                c.disconnect();
+                c = (HttpURLConnection) new URL(new URL(url), loc).openConnection();
+                c.setConnectTimeout(10000); c.setReadTimeout(20000);
+                c.setRequestProperty("User-Agent", "HellfireHollow-Android");
+            } else break;
+        }
+        return c;
+    }
+
+    private void checkUpdate() {
+        new Thread(new Runnable() { @Override public void run() {
+            int mine = myBuild();
+            try {
+                HttpURLConnection c = open(REL + "version.json?t=" + System.currentTimeMillis());
+                if (c.getResponseCode() != 200) throw new Exception("http " + c.getResponseCode());
+                InputStream in = c.getInputStream();
+                ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                byte[] b = new byte[8192]; int n;
+                while ((n = in.read(b)) > 0) bo.write(b, 0, n);
+                in.close();
+                JSONObject j = new JSONObject(bo.toString("UTF-8"));
+                int nb = j.optInt("build", 0);
+                String notes = j.optString("notes", "");
+                push("{avail:" + (nb > mine ? 1 : 0) + ",build:" + nb + ",cur:" + mine + ",notes:" + JSONObject.quote(notes) + "}");
+            } catch (Exception e) {
+                push("{avail:0,cur:" + mine + ",checkErr:1}");
+            }
+        }}).start();
+    }
+
+    private void installUpdate() {
+        if (installing) return;
+        if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+            push("{stage:'perm'}");
+            try { startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))); } catch (Exception e) { }
+            return;
+        }
+        installing = true;
+        new Thread(new Runnable() { @Override public void run() {
+            PackageInstaller.Session ss = null;
+            try {
+                push("{stage:'dl',p:0}");
+                PackageInstaller pi = getPackageManager().getPackageInstaller();
+                PackageInstaller.SessionParams sp = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+                sp.setAppPackageName(getPackageName());
+                int id = pi.createSession(sp);
+                ss = pi.openSession(id);
+                HttpURLConnection c = open(REL + "Hellfire-Hollow.apk?t=" + System.currentTimeMillis());
+                if (c.getResponseCode() != 200) throw new Exception("download failed (" + c.getResponseCode() + ")");
+                long len = c.getContentLength();
+                InputStream in = c.getInputStream();
+                OutputStream out = ss.openWrite("update.apk", 0, len > 0 ? len : -1);
+                byte[] b = new byte[65536]; int n; long got = 0; int lastPct = -1;
+                while ((n = in.read(b)) > 0) {
+                    out.write(b, 0, n); got += n;
+                    if (len > 0) { int pct = (int) (got * 100 / len); if (pct != lastPct && pct % 2 == 0) { lastPct = pct; push("{stage:'dl',p:" + (pct / 100.0) + "}"); } }
+                }
+                ss.fsync(out); out.close(); in.close();
+                Intent it = new Intent(MainActivity.this, MainActivity.class).setAction("HH_INSTALL").addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                int fl = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
+                PendingIntent p = PendingIntent.getActivity(MainActivity.this, id, it, fl);
+                ss.commit(p.getIntentSender());
+                ss.close(); ss = null;
+                push("{stage:'confirm',p:1}");
+            } catch (Exception e) {
+                if (ss != null) try { ss.abandon(); } catch (Exception x) { }
+                push("{stage:'err',msg:" + JSONObject.quote("Update failed: " + e.getMessage()) + "}");
+            }
+            installing = false;
+        }}).start();
+    }
+
+    // Android hands the install result back here; it asks the player to confirm the install.
+    @Override protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        if (i == null || !"HH_INSTALL".equals(i.getAction())) return;
+        int st = i.getIntExtra(PackageInstaller.EXTRA_STATUS, -999);
+        if (st == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+            Intent confirm = i.getParcelableExtra(Intent.EXTRA_INTENT);
+            if (confirm != null) { confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); try { startActivity(confirm); } catch (Exception e) { } }
+        } else if (st != PackageInstaller.STATUS_SUCCESS) {
+            String m = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
+            push("{stage:'err',msg:" + JSONObject.quote("Install cancelled or failed" + (m != null ? ": " + m : "")) + "}");
+        }
+    }
+
+    // What the game can call: HHAndroid.build(), HHAndroid.check(), HHAndroid.install()
+    public class Bridge {
+        @JavascriptInterface public int build() { return myBuild(); }
+        @JavascriptInterface public void check() { checkUpdate(); }
+        @JavascriptInterface public void install() { runOnUiThread(new Runnable() { @Override public void run() { installUpdate(); } }); }
+    }
 
     // Watchdog: the game bumps window.__hhBeat on every frame. If it stops moving for ~15 s while
     // the app is in front (or the page stops answering), the game is reloaded instead of staying frozen.
@@ -93,6 +229,7 @@ public class MainActivity extends Activity {
         s.setDisplayZoomControls(false);
         s.setAllowFileAccess(true);
         s.setAllowContentAccess(false);
+        w.addJavascriptInterface(new Bridge(), "HHAndroid");
         web = w;
         lastBeat = -1; stale = 0; waiting = false;
         setContentView(w);

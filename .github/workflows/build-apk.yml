@@ -47,6 +47,7 @@ jobs:
           mkdir -p game
           cp ../app/src/main/assets/index.html game/index.html
           npm install --no-audit --no-fund
+          npm version 1.0.${{ github.run_number }} --no-git-tag-version --allow-same-version
           npx electron-builder --win --x64 --publish never
           ls -la dist
       - uses: actions/upload-artifact@v4
@@ -55,16 +56,24 @@ jobs:
           path: |
             pc/dist/Hellfire-Hollow.exe
             pc/dist/Hellfire-Hollow-Setup.exe
+            pc/dist/Hellfire-Hollow-Setup.exe.blockmap
+            pc/dist/latest.yml
 
   release:
     needs: [android, windows]
     if: always() && (needs.android.result == 'success' || needs.windows.result == 'success')
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: out
           merge-multiple: true
+      - name: Write version.json (the installed apps read this to know an update is out)
+        run: |
+          NOTES="$(cat UPDATE_NOTES.txt 2>/dev/null || echo 'New build')"
+          jq -n --argjson b ${{ github.run_number }} --arg n "$NOTES" '{build:$b,notes:$n}' > out/version.json
+          cat out/version.json
       - name: Publish both files on the Releases page (direct downloads)
         env:
           GH_TOKEN: ${{ github.token }}

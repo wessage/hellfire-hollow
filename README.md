@@ -21,6 +21,13 @@ Both keep saves in `%APPDATA%\Hellfire Hollow\saves.json` (outside the .exe), so
 - Keyboard and USB / Bluetooth PlayStation, Xbox or Switch controllers work.
 - The files are not signed, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**.
 
+## Added in v24
+- **Updates inside the app.** The Android app and the installed Windows game check for a newer build when they start. If there is one, the title screen shows UPDATE AVAILABLE and an UPDATE option; picking it downloads and installs the new version, and your saves stay. (Android asks once to allow installs from Hellfire Hollow. The no-install .exe opens the download page instead.)
+- **Calmer screen.** New EFFECTS setting in Settings: CALM (the new default), NORMAL or FULL. CALM turns off flashes, zooms, letterboxes, speed lines, lightning, the red heartbeat screen and the battle drums, and cuts screen shake and particles.
+- **The open world is gone.** Beating realm 3 now ends the brothers' story (with a different ending if you've freed Vesper) and returns to the title. Nothing gets wiped.
+- **New enemy: the Hellhound**, a fast molten dog with a snapping jaw (realm 2 and later).
+- **New weapon type: Demon Claws**, three hooked blades on a gauntlet (uses the Twin Blades moves).
+
 ## Added in v23
 - **New boss: the Iron Juggernaut**, a chained warden in plate armor: swings a spiked ball on a chain in a full circle around himself, sends three quake lines rumbling at you, stomps out shockwave rings you have to jump, charges and slams. Full 3D model with a glowing T-visor, curled horns and a spiked ball on a real chain.
 - **New weapon type: the War Hammer**, the slowest and hardest hitting weapon (uses the Greatsword moves), with an iron-banded haft and a rune-lit hammer head.
