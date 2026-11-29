@@ -21,6 +21,13 @@ Both keep saves in `%APPDATA%\Hellfire Hollow\saves.json` (outside the .exe), so
 - Keyboard and USB / Bluetooth PlayStation, Xbox or Switch controllers work.
 - The files are not signed, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**.
 
+## Added in v26: SPEED
+- **About twice as fast to draw.** The darkness/lighting layer used to cut a fresh soft-light shape for every lamp, enemy and bullet on a full-size layer (about half of every frame). It's now drawn on a small layer with one ready-made light shape. The floor is drawn as 3 shapes instead of about 400, arms and legs on the 3D models take 2 shapes instead of 6, and glowing bullets use ready-made glow images instead of live blur. Draw calls per frame dropped by about half; it looks the same.
+- **Auto quality.** If frames start taking too long (lots of enemies, split screen), the game quietly turns down blur glows, particles and lighting detail, and turns them back up when there's room.
+- **High refresh screens** (120/144 Hz) run a steady 60-72 fps instead of trying to draw every refresh.
+- **PC:** the game now asks Windows for the graphics card even if Chrome isn't sure about the driver.
+- **FPS meter:** press F on the keyboard to show or hide it.
+
 ## Added in v25: CHAPTER 2 - THE OTHER HALF
 - **The story continues.** After the first ending comes Chapter 2: long ago Vesper begged the Hollow for power, and it took half of him and grew that half into a giant demon. Ryn and Sol descend into the Abyss to win back his soul shards and put his other half back. (Already finished Chapter 1? CHAPTER 2 is on the title menu.)
 - **Three new realms:** Ashen Wastes (falling ash), Frozen Abyss (snow), Blood Cathedral (crimson and gold).

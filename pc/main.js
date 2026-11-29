@@ -32,6 +32,10 @@ ipcMain.on('hh-load', (e) => { if (!saves) saves = readSaves(); e.returnValue = 
 ipcMain.on('hh-save', (e, k, v) => { if (!saves) saves = readSaves(); if (typeof k === 'string' && typeof v === 'string') { saves[k] = v; later(); } });
 ipcMain.on('hh-del', (e, k) => { if (!saves) saves = readSaves(); delete saves[k]; later(); });
 
+// Draw the game with the graphics card even on PCs where Chrome is unsure about the driver.
+app.commandLine.appendSwitch('ignore-gpu-blocklist');
+app.commandLine.appendSwitch('enable-gpu-rasterization');
+app.commandLine.appendSwitch('enable-zero-copy');
 let win = null;
 function createWindow() {
   win = new BrowserWindow({
