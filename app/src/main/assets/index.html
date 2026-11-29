@@ -5098,6 +5098,29 @@ if(typeof addEventListener==='function')addEventListener('keydown',ev=>{if(ev.co
  if(FPSM.on){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(W-150,H-22,146,18);T('FPS '+FPSM.fps+'  '+QF.ema.toFixed(1)+'ms  Q'+QF.lv,W-77,H-8,11,FPSM.fps>=55?'#9be38f':FPSM.fps>=40?'#ffd36a':'#ff7a8a');ctx.restore()}}}
 
 /* ====================================================================
+   v27 - fixes for saves that went through the old "create your hero"
+   screen (removed in v24): it had replaced Ryn and Sol's looks (black
+   hair) and wiped every weapon and the Spirit Ocarina.
+   - Ryn and Sol always look like themselves again (white / orange hair).
+   - Loading a save like that gives back the ocarina, plus replacement
+     weapons for the ones that were wiped (once).
+   - Every player always keeps the Spirit Ocarina.
+   - Starting CHAPTER 2 from the title gives a proper starting kit.
+   - The Chapter 2 room title is shorter so it no longer runs into the
+     hearts in split screen.
+   ==================================================================== */
+function rigPal(q){return Object.assign({},RPAL[q&&q.i?1:0])}
+function ensureKit(q,restore){if(!q||!q.inv)return 0;let gave=0;
+ if(!q.inv.some(w=>w&&w.oc)){q.inv.push(OCW);gave++}
+ if(restore){const real=q.inv.filter(w=>w&&!w.oc&&w!==START).length;const want=3-real;for(let i=0;i<want;i++){const w=genWeapon(i===0?3:2);q.inv.push(w);gave++}}
+ return gave}
+{const _lg27=loadGame;loadGame=function(i){const r=_lg27(i);try{let fixed=0;
+ for(const q of PL){const had=!!(q.P&&q.P.look);if(had){delete q.P.look;q.P.classId=0}fixed+=ensureKit(q,had&&(realm>=2||campaignMode==='ch2'));try{applyHearts(q)}catch(e){}}
+ if(fixed){banner={t:4,txt:'OCARINA AND WEAPONS RESTORED'};try{bubble(0,"Hey, my ocarina's back! And some new blades to replace the ones we lost.",4.5)}catch(e){}}}catch(e){}return r}}
+{const _cb27=ch2Begin;ch2Begin=function(fresh){_cb27(fresh);for(const q of PL){ensureKit(q,false);if(fresh){const n=q.inv.filter(w=>w&&!w.oc&&w!==START).length;for(let i=n;i<3;i++)q.inv.push(genWeapon(i===0?3:2))}}}}
+{const _rt27=roomTitle;roomTitle=function(){const s=_rt27();if(campaignMode!=='ch2'||room.sec||(typeof GA!=='undefined'&&GA.on&&room===GA.R))return s;const n=(TH[room.th]||TH[0]).n.toUpperCase();return 'CH.2  '+n+'  SHARDS '+Math.max(0,Math.min(2,realm-4))+'/2'}}
+
+/* ====================================================================
    v11 SAFETY NET - one glitch can never freeze or black out the game again.
    (A single bad number used to make the canvas throw inside the frame
    loop, which stopped the loop for good: black screen, no touch, music

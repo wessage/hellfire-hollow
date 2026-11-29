@@ -21,6 +21,11 @@ Both keep saves in `%APPDATA%\Hellfire Hollow\saves.json` (outside the .exe), so
 - Keyboard and USB / Bluetooth PlayStation, Xbox or Switch controllers work.
 - The files are not signed, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**.
 
+## Fixed in v27
+- Saves that went through the old "create your hero" screen (removed in v24) had black hair on Ryn and Sol and had lost every weapon and the Spirit Ocarina. Ryn and Sol now always look like themselves, and loading such a save gives the ocarina back plus replacement weapons (once).
+- Every player always keeps the Spirit Ocarina; starting CHAPTER 2 from the title gives a proper starting kit.
+- Shorter Chapter 2 room title so it doesn't run into the hearts in split screen.
+
 ## Added in v26: SPEED
 - **About twice as fast to draw.** The darkness/lighting layer used to cut a fresh soft-light shape for every lamp, enemy and bullet on a full-size layer (about half of every frame). It's now drawn on a small layer with one ready-made light shape. The floor is drawn as 3 shapes instead of about 400, arms and legs on the 3D models take 2 shapes instead of 6, and glowing bullets use ready-made glow images instead of live blur. Draw calls per frame dropped by about half; it looks the same.
 - **Auto quality.** If frames start taking too long (lots of enemies, split screen), the game quietly turns down blur glows, particles and lighting detail, and turns them back up when there's room.

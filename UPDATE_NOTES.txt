@@ -1,1 +1,1 @@
-Speed update: the game draws about twice as fast (same look), auto quality for big fights, steady fps on 120/144 Hz screens, and an FPS meter (press F).
+Fixes: Ryn and Sol's real hair is back, and saves that lost the ocarina and weapons get them back (plus replacement weapons).
