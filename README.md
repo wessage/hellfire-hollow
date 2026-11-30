@@ -21,6 +21,22 @@ Both keep saves in `%APPDATA%\Hellfire Hollow\saves.json` (outside the .exe), so
 - Keyboard and USB / Bluetooth PlayStation, Xbox or Switch controllers work.
 - The files are not signed, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**.
 
+## Added in v34: SONGS YOU CAN READ, TUNE GATES, STONE PLATFORMS
+- **The song is easy to see now.** Near a tune tablet, the song shows in its own panel:
+  - big notes; the ones you've played turn green and the next one pulses
+  - the button for each note is written under it (for a controller, the keyboard, or touch)
+  - the panel moves to the bottom of the screen when the gate stands high, so it never covers the gate
+  - the notes no longer float up into the hearts and the style rank, and the ocarina button reminder moved to the bottom of the screen
+  - while you stand at a gate, the five-note row above the hero's head is hidden, so there is only one row of notes to read
+- **Tune tablets are now Tune Gates:**
+  - a carved stone archway in the stone of each realm, with a keystone gem and a heavy iron-banded door with the song engraved on a staff
+  - every note you play lights up its rune on the door
+  - the right song sinks the door into the floor with light pouring out
+  - mossy, frosted, ember-cracked or gold-trimmed depending on the realm
+- **Stone platforms:** stairs, pillars and bridges are built of real stone now: cut flagstones on top and block courses with mortar on the sides. The edges are worn and lit, in the colors of each realm.
+- **Ocarina and Sol:** while the ocarina is out, the D-pad only plays notes; it no longer also picks an answer when Sol asks you something.
+- **Tutorial fix:** in the tutorial's MENU step, D-pad up opens the menu even if the ocarina is still in your hands. Before, it played a note instead, and you could get stuck.
+
 ## Added in v33: CONTROLLERS FIXED, NEW TITLE SCREEN, BETTER INTRO AND LIGHT
 - **Xbox controllers now play exactly like the PS5 controller:** bottom = jump, right = dash, left = shoot, top = sword.
   - Some Xbox-style controllers, and some tablets, report their buttons by *name* instead of by *position*. On those, B jumped and X swung the sword.

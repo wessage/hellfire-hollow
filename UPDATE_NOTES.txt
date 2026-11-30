@@ -1,1 +1,1 @@
-Xbox controllers now play like the PS5 controller (bottom jump, top sword): the game asks for a quick 4-button setup the first time, and Settings > BUTTON SETUP redoes it. New title screen with a cathedral under a blood moon, a better intro, combat lighting, and blades that catch the light.
+Ocarina songs are easy to read: a clear song panel with big notes, progress and the buttons to press, and nothing covering it. Tune tablets are now carved stone Tune Gates whose door sinks into the floor when you play the song. Platforms are built of real stone.
