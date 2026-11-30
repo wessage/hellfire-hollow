@@ -1,0 +1,4 @@
+Game/
+build/
+Payload/
+*.xcodeproj/

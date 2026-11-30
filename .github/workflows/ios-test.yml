@@ -1,0 +1,30 @@
+name: iOS test build
+on:
+  push:
+    branches: [ ios-test ]
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the iPhone / iPad app (unsigned .ipa - Sideloadly or AltStore signs it with your Apple ID)
+        working-directory: ios
+        run: |
+          mkdir -p Game
+          cp ../app/src/main/assets/index.html Game/index.html
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild -project HellfireHollow.xcodeproj -target HellfireHollow -configuration Release -sdk iphoneos \
+            SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} MARKETING_VERSION=1.0.${{ github.run_number }} build
+          mkdir -p Payload
+          cp -R build/Release-iphoneos/HellfireHollow.app Payload/
+          zip -qry ../Hellfire-Hollow.ipa Payload
+          ls -la ../Hellfire-Hollow.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Hellfire-Hollow-iOS-IPA
+          path: Hellfire-Hollow.ipa
+
