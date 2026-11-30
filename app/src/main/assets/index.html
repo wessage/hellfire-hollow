@@ -1257,7 +1257,7 @@ function ocOn(i,n,bend){try{AC=AC||new(window.AudioContext||window.webkitAudioCo
 function ocBend(i,n,bend){const v=OCV[i];if(!v)return;try{const f=OCF[n]*Math.pow(2,bend/12);v.o.frequency.setTargetAtTime(f,AC.currentTime,.03);v.o2.frequency.setTargetAtTime(f*2,AC.currentTime,.03)}catch(e){}}
 function ocOff(i){const v=OCV[i];if(!v)return;try{const t=AC.currentTime;v.g.gain.cancelScheduledValues(t);v.g.gain.setValueAtTime(v.g.gain.value,t);v.g.gain.linearRampToValueAtTime(0,t+.12);v.o.stop(t+.15);v.o2.stop(t+.15);v.lf.stop(t+.15)}catch(e){}OCV[i]=null}
 function tabletCheck(){const t=room.tablet;if(!t||t.open)return;
- if(Math.hypot(P.x-t.x,P.y-t.y)<320&&Math.abs(P.z-t.z)<45&&P.ocBuf.length>=5&&P.ocBuf.slice(-5).join()===t.song.join()){t.open=1;P.ocBuf.length=0;burst(t.px,t.py,40,'#7fffd4',300);shake=8;sfx(660,.15,'triangle',.08);sfx(990,.3,'triangle',.07);sfx(1320,.4,'sine',.06);banner={t:2.6,txt:'A SECRET OPENS'}}}
+ if(Math.hypot(P.x-t.x,P.y-t.y)<320&&Math.abs(P.z-t.z)<45&&P.ocBuf.length>=5&&P.ocBuf.slice(-5).join()===t.song.join()){t.open=1;P.ocBuf.length=0;burst(t.x,t.y,40,'#7fffd4',300);shake=8;sfx(660,.15,'triangle',.08);sfx(990,.3,'triangle',.07);sfx(1320,.4,'sine',.06);banner={t:2.6,txt:'A SECRET OPENS'}}}
 function ocarina(I){const held={A:I.nA,U:I.nU,D:I.nD,L:I.nL,R:I.nR};let n=P.ocN||null;
  for(const k of OCK)if(held[k]&&!P.ocH[k])n=k;
  P.ocH=held;if(n&&!held[n]){n=null;for(const k of OCK)if(held[k])n=k}
@@ -1304,7 +1304,7 @@ function spawnRoom(r){
  if(DIF.i>0)L.push('archer');
  L.slice(0,22).forEach((t,i)=>{let x,y,j=0;do{x=rnd(A.x1+40,A.x2-40);y=rnd(A.y1+40,A.y2-40)}while(Math.hypot(x-P.x,y-P.y)<260&&++j<30);enemies.push(mk(t,x,y,i*.1))})}
 function doMove(m){const p=m.pl.P;
- if(m.to){const N=m.to;p.z=0;p.vz=0;p.lock=null;p.inv=Math.max(p.inv,.8);if(N.sec){p.x=A.x1+90;p.y=(A.y1+A.y2)/2}else{p.x=N.tablet.px+60;p.y=N.tablet.py}enterRoomFor(m.pl,N);return}
+ if(m.to){const N=m.to;p.z=0;p.vz=0;p.lock=null;p.inv=Math.max(p.inv,.8);if(N.sec){p.x=A.x1+90;p.y=(A.y1+A.y2)/2}else{const tb=N.tablet;p.x=tb.x;p.y=tb.y+24;p.gHold=1}enterRoomFor(m.pl,N);if(!N.sec&&N.tablet){p.z=N.tablet.z||0;p.vz=0}return}
  const R=m.pl.room,N=world[R.y+m.dy][R.x+m.dx],cy=(A.y1+A.y2)/2,x2=A.x1+N.w,cx=A.x1+N.w/2;
  if(m.dy<0)p.y=A.y2-70;else if(m.dy>0)p.y=A.y1+70;if(m.dx<0)p.x=x2-70;else if(m.dx>0)p.x=A.x1+70;if(m.dy)p.x=cx;if(m.dx)p.y=cy;p.z=0;p.vz=0;p.lock=null;
  p.inv=Math.max(p.inv,.8);enterRoomFor(m.pl,N)}
@@ -1315,7 +1315,7 @@ function roomLogic(dt,pls){
  room.locked=alive;
  for(const c of[room.chestObj,room.secretObj]){if(c&&!c.open)for(const q of live){if(dist(q.P,c)<40&&Math.abs(q.P.z-(c.z||0))<26){use(q);c.open=1;c.t0=time;openChest(c);break}}}
  if(alive)return;
- const t=room.tablet;if(t&&t.open)for(const q of live){if(Math.hypot(q.P.x-t.px,q.P.y-t.py)<38&&q.P.z<20)moves.push({pl:q,to:room.secRoom})}
+ gateEnter5(live);
  const cy=(A.y1+A.y2)/2,cx=(A.x1+A.x2)/2,g=62,rm=room;
  if(room.sec){for(const q of live){const p=q.P;if(p.x<=A.x1+p.r+2&&Math.abs(p.y-cy)<g)moves.push({pl:q,to:room.ret})}return}
  for(const q of live){const p=q.P;let dx=0,dy=0;
@@ -1608,7 +1608,7 @@ function mkSong(th,boss){const s=Array.from({length:5},()=>OCK[Math.floor(rnd(0,
 function tabletCheck(){const t=room.tablet;if(!t)return;t.pg=t.pg||{};
  const near=Math.hypot(P.x-t.x,P.y-t.y)<340&&Math.abs(P.z-t.z)<50;
  t.pg[cur.i]=near&&!t.open?ocProg(t.song,P.ocBuf):0;
- if(!t.open&&near&&t.pg[cur.i]>=t.song.length){t.open=1;P.ocBuf.length=0;burst(t.px,t.py,40,'#7fffd4',300);shake=8;sfx(660,.15,'triangle',.08);sfx(990,.3,'triangle',.07);sfx(1320,.4,'sine',.06);banner={t:2.6,txt:'A SECRET OPENS'}}}
+ if(!t.open&&near&&t.pg[cur.i]>=t.song.length){t.open=1;P.ocBuf.length=0;burst(t.x,t.y,40,'#7fffd4',300);shake=8;sfx(660,.15,'triangle',.08);sfx(990,.3,'triangle',.07);sfx(1320,.4,'sine',.06);banner={t:2.6,txt:'A SECRET OPENS'}}}
 function ocarina(I){const held={A:I.nA,U:I.nU,D:I.nD,L:I.nL,R:I.nR},mod=I.mod||0,bend=I.bend||0;let n=P.ocN||null;
  for(const k of OCK)if(held[k]&&!P.ocH[k])n=k;
  P.ocH=held;if(n&&!held[n]){n=null;for(const k of OCK)if(held[k])n=k}
@@ -2716,8 +2716,8 @@ const TS=[
  {ti:'WEAPONS',tx:()=>'Switch weapons. Each one fights in its own way!',kb:[cK('R'),cT('or'),cK('F')],pad:[cB(6)],tc:['prev','next'],mons:2,ok:e=>e.wp},
  {ti:'OCARINA',tx:()=>'Keep switching until you hold the Spirit Ocarina.',kb:[cK('R'),cT('or'),cK('F')],pad:[cB(6)],tc:['prev','next'],mons:0,enter:tutClear,ok:()=>!!WP.oc},
  {ti:'PLAY NOTES',tx:()=>'Play 3 notes. Every button is a different note.',kb:[cK('SPACE'),cK('I'),cK('K'),cK('J'),cK('L')],pad:[cA(),cT('+ RIGHT STICK up / down / left / right')],tc:['A','U','D','L','R'],mons:0,ok:(e,g)=>(g.n=(g.n||0)+(e.note?1:0))>=3},
- {ti:'TUNE DOOR',tx:()=>'A tune tablet appeared! Play the 5 notes floating above it, in order.',kb:[cK('SPACE'),cT('= A'),cK('I'),cK('K'),cK('J'),cK('L'),cT('= arrows')],pad:[cA(),cT('= A note'),cT('RIGHT STICK = arrow notes')],tc:['A','U','D','L','R'],mons:0,enter:tutTablet,ok:()=>!!(room.tablet&&room.tablet.open)},
- {ti:'SECRET PORTAL',tx:()=>'It opened! Switch to a weapon, then walk into the glowing portal.',kb:[cK('R'),cT('then'),cK('W'),cK('A'),cK('S'),cK('D')],pad:[cB(6),cT('then'),cT('LEFT STICK')],tc:['next','stick'],mons:0,ok:e=>e.portal},
+ {ti:'TUNE DOOR',tx:()=>'A Tune Gate appeared! Play its song (shown in the panel), in order.',kb:[cK('SPACE'),cT('= A'),cK('I'),cK('K'),cK('J'),cK('L'),cT('= arrows')],pad:[cA(),cT('= A note'),cT('RIGHT STICK = arrow notes')],tc:['A','U','D','L','R'],mons:0,enter:tutTablet,ok:()=>!!(room.tablet&&room.tablet.open)},
+ {ti:'SECRET PORTAL',tx:()=>'It opened! Switch to a weapon, then walk into the open door.',kb:[cK('R'),cT('then'),cK('W'),cK('A'),cK('S'),cK('D')],pad:[cB(6),cT('then'),cT('LEFT STICK')],tc:['next','stick'],mons:0,ok:e=>e.portal},
  {ti:'MENU',tx:()=>'Open the menu to change skills, weapons and shop. Then close it.',kb:[cK('TAB')],pad:[cT('D-PAD UP')],tc:['menu'],mons:0,ok:()=>!!TUT.menuSeen}];
 /* clear leftover imps before the quiet ocarina lessons */
 function tutClear(){for(const e of enemies){if(e.dead)continue;burst(e.x,e.y,12,'#9fe8ff',200);e.dead=1}}
@@ -2761,7 +2761,7 @@ function tutTick(dt,pls){
  TUT.t+=dt;
  if(Math.hypot(P.x-TUT.lx,P.y-TUT.ly)<80)TUT.mv+=Math.hypot(P.x-TUT.lx,P.y-TUT.ly);TUT.lx=P.x;TUT.ly=P.y;
  const ev={jump:air&&!pv.air&&P.vz>0||(air&&!pv.air),dj:!!P.dj&&!pv.dj,dash:P.dashT>0&&!(pv.dash>0),swing:P.swing>0&&!(pv.swing>0),shot:(P.shotN||0)!==(pv.shotN||0),
-  sk:sk&&!pv.sk?sk.k:null,run:!!(sk&&sk.run),taunt:P.tauntT>0&&!(pv.taunt>0),lock:!!P.lock&&!pv.lock,wp:pv.wp&&pv.wp!==WP.name,note:!!P.ocN&&P.ocT!==pv.ocT,portal:!!(room.tablet&&room.tablet.open&&Math.hypot(P.x-room.tablet.px,P.y-room.tablet.py)<44&&P.z<20)};
+  sk:sk&&!pv.sk?sk.k:null,run:!!(sk&&sk.run),taunt:P.tauntT>0&&!(pv.taunt>0),lock:!!P.lock&&!pv.lock,wp:pv.wp&&pv.wp!==WP.name,note:!!P.ocN&&P.ocT!==pv.ocT,portal:!!(room.tablet&&room.tablet.open&&Math.abs(P.x-room.tablet.x)<26&&P.y-room.tablet.y>-10&&P.y-room.tablet.y<20&&Math.abs(P.z-(room.tablet.z||0))<34)};
  pv.air=air;pv.dj=!!P.dj;pv.dash=P.dashT;pv.swing=P.swing;pv.gun=P.gunT;pv.shotN=P.shotN||0;pv.sk=sk?sk.k:null;pv.taunt=P.tauntT;pv.lock=!!P.lock;pv.wp=WP.name;pv.ocT=P.ocT;
  if(TUT.done){TUT.doneT+=dt;return}
  const S=TS[TUT.i];
@@ -6852,6 +6852,8 @@ function drawTablet(t){const p=pj(t.x,t.y),k=p.s,near=RP.some(q=>!q.P.dead&&Math
  slab(-40,-5,80,5,SD);slab(-34,-10,68,5,SM);
  /* what is behind the door: the way through, glowing */
  ctx.beginPath();arch(17,-64,-92,-10);const bg=ctx.createRadialGradient(0,-44,2,0,-44,60);bg.addColorStop(0,op>0?'#d8fff2':'#10302c');bg.addColorStop(.5,op>0?'#3fc9a8':'#08201c');bg.addColorStop(1,'#020806');ctx.fillStyle=bg;ctx.fill();
+ /* (v35) once open, a swirl of light fills the doorway: walk into it */
+ if(op>0&&typeof vortex5==='function'){ctx.save();ctx.beginPath();arch(17,-64,-92,-10);ctx.clip();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=op*.9;ctx.translate(0,-46);ctx.rotate(time*1.6);ctx.scale(1,1.35);ctx.drawImage(vortex5(),-30,-30,60,60);ctx.restore()}
  /* the door, sinking into the floor once the song is played */
  ctx.save();ctx.beginPath();arch(17,-64,-92,-10);ctx.clip();ctx.translate(0,op*86);
  {const g=ctx.createLinearGradient(-17,0,17,0);g.addColorStop(0,sh5(st,-.42));g.addColorStop(.45,sh5(st,-.28));g.addColorStop(1,sh5(st,-.55));ctx.fillStyle=g;ctx.fillRect(-18,-96,36,90);
@@ -6939,6 +6941,35 @@ function drawPlat5(pl){if(typeof DOMMatrix==='undefined'||typeof rng5!=='functio
  if(pl.mv){const m=pj(pl.x+pl.w/2,pl.y+pl.d/2),y=m.y-h*m.s;ctx.fillStyle=C.g;ctx.globalAlpha=.8;ctx.font='bold '+Math.round(14*m.s)+'px '+F;ctx.textAlign='center';ctx.fillText('◀ ▶',m.x,y+5*m.s);ctx.globalAlpha=1}
  return true}
 {const _dpS=drawPlat;drawPlat=function(pl){if(pl.statue||PT5.off)return _dpS(pl);let ok=false;try{ok=drawPlat5(pl)}catch(e){ok=false}if(!ok)return _dpS(pl)}}
+
+/* ====================================================================
+   v35 - WALK THROUGH THE TUNE GATE, BURNING DEMON EYES
+   1. When a Tune Gate opens, the way into the secret room is the gate
+      itself: walk into the open door (a swirling light now fills it).
+      No more running down to a portal on the floor. Coming back, you
+      step out of the same door.
+   2. Every demon's eyes burn: a glow that bleeds into the face, a
+      bright iris with a slit pupil and a glint, flickering like fire.
+   ==================================================================== */
+/* the swirl inside an open gate (the intro's Hollow vortex, or a small one made here) */
+function vortex5(){if(typeof IB5!=='undefined'&&IB5.vx)return IB5.vx;if(vortex5.c)return vortex5.c;
+ const s=160,c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d'),R=rng5(4243);try{x.filter='blur(2px)'}catch(e){}
+ for(let i=0;i<500;i++){const f=Math.pow(R(),.7),a=(i%3)*2.094+f*7.5+(R()-.5)*.9,d=3+f*74,r=1+f*4+R()*2;x.fillStyle='rgba('+(80+f*60|0)+','+(200+f*40|0)+','+(190+f*50|0)+','+(.06+(1-f)*.1).toFixed(3)+')';x.beginPath();x.arc(s/2+Math.cos(a)*d,s/2+Math.sin(a)*d,r,0,7);x.fill()}
+ try{x.filter='none'}catch(e){}const g=x.createRadialGradient(s/2,s/2,1,s/2,s/2,30);g.addColorStop(0,'rgba(235,255,250,.95)');g.addColorStop(1,'rgba(120,255,220,0)');x.fillStyle=g;x.fillRect(0,0,s,s);return vortex5.c=c}
+/* stepping into the open door takes you through */
+function gateEnter5(live){const t=room&&room.tablet;if(!t||!t.open||!room.secRoom)return;if(t.oAt==null)t.oAt=time;const ready=time-t.oAt>.8;
+ for(const q of live){const p=q.P;if(!p||p.dead)continue;const dx=Math.abs(p.x-t.x),dy=p.y-t.y,dz=Math.abs(p.z-(t.z||0));
+  if(p.gHold){if(dx>40||dy>40||dy<-30||dz>40)p.gHold=0;continue}
+  if(ready&&dx<22&&dy>-8&&dy<16&&dz<30){p.gHold=1;moves.push({pl:q,to:room.secRoom});try{sfx(520,.25,'sine',.07);sfx(1040,.35,'triangle',.05)}catch(e){}}}}
+/* the floor portal is gone: the door is the way in */
+function drawPortal(t){}
+/* burning eyes */
+function eyeG(x,y,r,c){if(!(r>0)||!isFinite(x)||!isFinite(y))return;const ga=ctx.globalAlpha,fl=.82+.18*Math.sin(time*9+x*.7+y*.3);
+ try{ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=ga*.55*fl;const R=r*4.6;ctx.drawImage(glowSprite(c,1),x-R,y-R,R*2,R*2);ctx.restore()}catch(e){}
+ let fillC=c;try{const g=ctx.createRadialGradient(x-r*.2,y-r*.2,r*.1,x,y,r*1.05);g.addColorStop(0,'#fff8e0');g.addColorStop(.45,c);g.addColorStop(1,sh5(c,-.45));fillC=g}catch(e){}
+ ctx.fillStyle=fillC;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+ ctx.fillStyle='rgba(25,0,4,.85)';ctx.beginPath();ctx.ellipse(x,y,r*.22,r*.78,0,0,7);ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,.92)';ctx.beginPath();ctx.arc(x-r*.36,y-r*.4,r*.2,0,7);ctx.fill();ctx.globalAlpha=ga}
 
 /* ====================================================================
    FAST (v30) - same pictures, far less work.

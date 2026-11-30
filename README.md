@@ -21,6 +21,10 @@ Both keep saves in `%APPDATA%\Hellfire Hollow\saves.json` (outside the .exe), so
 - Keyboard and USB / Bluetooth PlayStation, Xbox or Switch controllers work.
 - The files are not signed, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**.
 
+## Added in v35: WALK THROUGH THE TUNE GATE, BURNING DEMON EYES
+- **The open Tune Gate is the way in.** When you play the right song, the door sinks and a swirl of light fills the doorway: walk into it to enter the secret room. You no longer have to run down to a portal on the floor. When you leave the secret room, you step back out of the same door, on top of its platform.
+- **Burning demon eyes:** every demon's eyes now glow into its face, with a bright iris, a slit pupil and a glint, flickering like fire.
+
 ## Added in v34: SONGS YOU CAN READ, TUNE GATES, STONE PLATFORMS
 - **The song is easy to see now.** Near a tune tablet, the song shows in its own panel:
   - big notes; the ones you've played turn green and the next one pulses
