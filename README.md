@@ -21,6 +21,24 @@ Both keep saves in `%APPDATA%\Hellfire Hollow\saves.json` (outside the .exe), so
 - Keyboard and USB / Bluetooth PlayStation, Xbox or Switch controllers work.
 - The files are not signed, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**.
 
+## Added in v33: CONTROLLERS FIXED, NEW TITLE SCREEN, BETTER INTRO AND LIGHT
+- **Xbox controllers now play exactly like the PS5 controller:** bottom = jump, right = dash, left = shoot, top = sword.
+  - Some Xbox-style controllers, and some tablets, report their buttons by *name* instead of by *position*. On those, B jumped and X swung the sword.
+  - The first time a non-PlayStation controller is used on the title screen, the game shows a picture of a controller and asks for four presses (bottom, right, left, top). It remembers the answer for that controller.
+  - You can redo it any time in **Settings > BUTTON SETUP**, or skip it with START/MENU.
+  - An "Xbox Wireless Controller" was also being mistaken for a PlayStation controller, which showed ✕○□△ on screen. It now shows A B X Y.
+- **New title screen:** a gothic cathedral at the edge of the Hollow, under a blood moon.
+  - Its rose window glows behind the logo, clouds drift across the moon, and lightning flickers in the distance. Moonbeams fall over ruined arches lit by hellfire.
+  - A lake of fire mirrors the cathedral, fog rolls over it, and the hero stands backlit by the glow.
+- **Intro:**
+  - The first shot now shows the Hollow itself: a swirling abyss with debris falling into it.
+  - The second shot has a cathedral window pouring colored light.
+- **Combat light:**
+  - Hits and explosions flash light across the room.
+  - Sword swings light up the floor around you.
+  - Boss attack circles glow red as they charge.
+- **Blades catch the light:** a glint runs along swords, spears, axes and scythes now and then.
+
 ## Added in v32: iPhone and iPad app
 - **Hellfire Hollow now builds as an iPhone/iPad app** (Hellfire-Hollow.ipa on the Releases page). It is the same game as on Android and PC, full screen in landscape, with touch controls and controller support, and your saves are kept in the app's own folder.
 - **How to install it for free (from your Windows PC):**

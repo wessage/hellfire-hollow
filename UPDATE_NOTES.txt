@@ -1,1 +1,1 @@
-Hellfire Hollow now also comes as an iPhone and iPad app (Hellfire-Hollow.ipa, installed from your PC with Sideloadly). The game itself is the same as the last update: the Hollow Maestro boss and the smoother frame rate.
+Xbox controllers now play like the PS5 controller (bottom jump, top sword): the game asks for a quick 4-button setup the first time, and Settings > BUTTON SETUP redoes it. New title screen with a cathedral under a blood moon, a better intro, combat lighting, and blades that catch the light.

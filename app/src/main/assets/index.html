@@ -111,7 +111,7 @@ function readInput(){
  const pads=navigator.getGamepads?navigator.getGamepads():[];
  for(const p of pads){if(!p)continue;padOn=true;
   const b=n=>!!(p.buttons[n]&&p.buttons[n].pressed),e=n=>b(n)&&!prev[n],rb=b(5);
-  const id=(p.id||'').toLowerCase();padKind=padSel!=='auto'?padSel:/054c|playstation|dualshock|dualsense|wireless controller/.test(id)?'ps':/057e|nintendo|switch|pro controller|joy-con/.test(id)?'nin':'xbox';
+  const id=(p.id||'').toLowerCase();padKind=padSel!=='auto'?padSel:!/xbox|045e|xinput/.test(id)&&/054c|playstation|dualshock|dualsense|wireless controller/.test(id)?'ps':/057e|nintendo|switch|pro controller|joy-con/.test(id)?'nin':'xbox';
   const M=padKind==='nin'?{atk:3,dash:1,shoot:0,dt:2}:{atk:2,dash:0,shoot:1,dt:3};
   const ax=p.axes[0]||0,ay=p.axes[1]||0;
   if(Math.hypot(ax,ay)>.25){mx+=ax;my+=ay}
@@ -707,7 +707,7 @@ function kbInput(){const I=mkInp();I.mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.K
  if(keys.KeyQ){I.r1=true;if(pr.KeyJ||pr.KeyZ)I.sk='jc';else if(pr.KeyK||pr.KeyX)I.sk='st';else if(pr.KeyL||pr.KeyC)I.sk='sh'}
  if(pr.KeyM)mus=!mus;return I}
 function padRead(p,I){const pv=prevs[p.index]||(prevs[p.index]={}),b=n=>!!(p.buttons[n]&&p.buttons[n].pressed),e=n=>b(n)&&!pv[n],rb=b(5);
- const id=(p.id||'').toLowerCase(),kind=padSel!=='auto'?padSel:/054c|playstation|dualshock|dualsense|wireless controller/.test(id)?'ps':/057e|nintendo|switch|pro controller|joy-con/.test(id)?'nin':'xbox';kinds[p.index]=kind;
+ const id=(p.id||'').toLowerCase(),kind=padSel!=='auto'?padSel:!/xbox|045e|xinput/.test(id)&&/054c|playstation|dualshock|dualsense|wireless controller/.test(id)?'ps':/057e|nintendo|switch|pro controller|joy-con/.test(id)?'nin':'xbox';kinds[p.index]=kind;
  const M=kind==='nin'?{atk:3,dash:1,shoot:0,dt:2}:{atk:2,dash:0,shoot:1,dt:3},ax=p.axes[0]||0,ay=p.axes[1]||0;
  if(Math.hypot(ax,ay)>.25){I.mx+=ax;I.my+=ay}
  if(state!=='play'){I.mx+=(b(15)?1:0)-(b(14)?1:0);I.my+=(b(13)?1:0)-(b(12)?1:0)}
@@ -978,7 +978,7 @@ function kbInput(){const I=mkInp();I.mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.K
  if(keys.KeyQ){I.r1=true;if(pr.KeyJ||pr.KeyZ)I.sk='jc';else if(pr.KeyK)I.sk='st';else if(pr.KeyL||pr.KeyC)I.sk='sh'}
  if(pr.KeyM)mus=!mus;return I}
 function padRead(p,I){const pv=prevs[p.index]||(prevs[p.index]={}),b=n=>!!(p.buttons[n]&&p.buttons[n].pressed),e=n=>b(n)&&!pv[n],rb=b(5);
- const id=(p.id||'').toLowerCase(),kind=padSel!=='auto'?padSel:/054c|playstation|dualshock|dualsense|wireless controller/.test(id)?'ps':/057e|nintendo|switch|pro controller|joy-con/.test(id)?'nin':'xbox';kinds[p.index]=kind;
+ const id=(p.id||'').toLowerCase(),kind=padSel!=='auto'?padSel:!/xbox|045e|xinput/.test(id)&&/054c|playstation|dualshock|dualsense|wireless controller/.test(id)?'ps':/057e|nintendo|switch|pro controller|joy-con/.test(id)?'nin':'xbox';kinds[p.index]=kind;
  const M=kind==='nin'?{atk:3,jump:1,shoot:0,dt:2}:{atk:2,jump:0,shoot:1,dt:3},ax=p.axes[0]||0,ay=p.axes[1]||0;
  if(Math.hypot(ax,ay)>.25){I.mx+=ax;I.my+=ay}
  if(state!=='play'){I.mx+=(b(15)?1:0)-(b(14)?1:0);I.my+=(b(13)?1:0)-(b(12)?1:0)}
@@ -1210,7 +1210,7 @@ function render(){
   if(Math.floor(performance.now()/500)%2)T('Press Enter, Space or A to start',W/2,370,22,'#fff');
   T(PL.length>1?'PLAYER 2 IS READY':'For two players: press a button on a second controller',W/2,408,15,PL.length>1?'#ff9a4a':'#b09c9e')}
  if(state==='pause'){overlay(.72);gear(W/2-120,120,20,'#ffd0d8');T('SETTINGS',W/2+10,132,38,'#fff');
-  pauseItems().forEach((it,i)=>{const y=160+i*31;if(i===pI){ctx.fillStyle='rgba(255,90,120,.25)';ctx.fillRect(260,y-23,440,31)}T(it[0],290,y,20,i===pI?'#fff':'#c9b4bb','left');if(it[1])T(it[1],670,y,20,it[2]||'#ffd0d8','right')});
+  pauseItems().forEach((it,i)=>{const y=156+i*28;if(i===pI){ctx.fillStyle='rgba(255,90,120,.25)';ctx.fillRect(260,y-21,440,28)}T(it[0],290,y,20,i===pI?'#fff':'#c9b4bb','left');if(it[1])T(it[1],670,y,20,it[2]||'#ffd0d8','right')});
   T('Up or down to choose, left or right to change, Esc or Start to resume',W/2,476,14,'#b09c9e')}
  if(state==='over'){overlay(.75);T('YOU DIED',W/2,190,58,'#ff3b4f');
   T('Rooms '+wave+'   Score '+tot+'   Best '+best,W/2,242,22,'#fff');T('Kills '+PL.reduce((a,q)=>a+q.kills,0)+'   Mode '+DIF.n,W/2,274,18,DIF.c);
@@ -1232,7 +1232,7 @@ function kbInput(){const I=mkInp();I.mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.K
  I.nA=!!keys.Space;I.nU=!!keys.KeyI;I.nL=!!keys.KeyJ;I.nD=!!keys.KeyK;I.nR=!!keys.KeyL;I.bend=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
  if(pr.KeyM)mus=!mus;return I}
 function padRead(p,I){const pv=prevs[p.index]||(prevs[p.index]={}),b=n=>!!(p.buttons[n]&&p.buttons[n].pressed),e=n=>b(n)&&!pv[n],rb=b(5);
- const id=(p.id||'').toLowerCase(),kind=padSel!=='auto'?padSel:/054c|playstation|dualshock|dualsense|wireless controller/.test(id)?'ps':/057e|nintendo|switch|pro controller|joy-con/.test(id)?'nin':'xbox';kinds[p.index]=kind;
+ const id=(p.id||'').toLowerCase(),kind=padSel!=='auto'?padSel:!/xbox|045e|xinput/.test(id)&&/054c|playstation|dualshock|dualsense|wireless controller/.test(id)?'ps':/057e|nintendo|switch|pro controller|joy-con/.test(id)?'nin':'xbox';kinds[p.index]=kind;
  const ax=p.axes[0]||0,ay=p.axes[1]||0,rx=p.axes[2]||0,ry=p.axes[3]||0;
  if(Math.hypot(ax,ay)>.25){I.mx+=ax;I.my+=ay}
  if(state!=='play'){I.mx+=(b(15)?1:0)-(b(14)?1:0);I.my+=(b(13)?1:0)-(b(12)?1:0)}
@@ -1561,7 +1561,7 @@ function stickAxes(p,pv){const a=p.axes,cal=CAL[p.id];
  if(!pv.rs){const r=pv.rest||(pv.rest=a.slice()),ok=i=>Math.abs(r[i]||0)<.3;pv.rs=ok(2)&&ok(3)?[2,3]:ok(3)&&ok(4)?[3,4]:ok(2)&&ok(5)?[2,5]:[2,3]}
  return[a[pv.rs[0]]||0,a[pv.rs[1]]||0]}
 function padRead(p,I,slot){const pv=prevs[p.index]||(prevs[p.index]={}),b=n=>!!(p.buttons[n]&&p.buttons[n].pressed),e=n=>b(n)&&!pv[n],rb=b(5);
- const id=(p.id||'').toLowerCase(),kind=padSel!=='auto'?padSel:/054c|playstation|dualshock|dualsense|wireless controller/.test(id)?'ps':/057e|nintendo|switch|pro controller|joy-con/.test(id)?'nin':'xbox';kinds[p.index]=kind;
+ const id=(p.id||'').toLowerCase(),kind=padSel!=='auto'?padSel:!/xbox|045e|xinput/.test(id)&&/054c|playstation|dualshock|dualsense|wireless controller/.test(id)?'ps':/057e|nintendo|switch|pro controller|joy-con/.test(id)?'nin':'xbox';kinds[p.index]=kind;
  if(!pv.rest)pv.rest=p.axes.slice();
  const ax=p.axes[0]||0,ay=p.axes[1]||0,[rx,ry]=stickAxes(p,pv),oc=!!(PL[slot||0]&&PL[slot||0].WP&&PL[slot||0].WP.oc);
  if(Math.hypot(ax,ay)>.25){I.mx+=ax;I.my+=ay}
@@ -1873,7 +1873,7 @@ function uiTap(x,y){
  if(state==='title'){if(y>262&&y<312&&x<W/2-70){difI=(difI+3)%4;DIF=DIFS[difI];sfx(600,.05,'square',.05)}else if(y>262&&y<312&&x>W/2+70){difI=(difI+1)%4;DIF=DIFS[difI];sfx(600,.05,'square',.05)}else{reset();state='play'}}
  else if(state==='play'){if(x>W-40&&y<34){state='pause';pI=0}}
  else if(state==='over'){if(overT>1){reset();state='play'}}
- else if(state==='pause'){if(CALIB){if(CALIB.step>=2||!navigator.getGamepads)CALIB=null;return}for(let i=0;i<10;i++){const yy=160+i*31;if(y>yy-25&&y<yy+9&&x>260&&x<700){pI=i;pauseAct(i,x>480?1:-1);break}}}}
+ else if(state==='pause'){if(CALIB){if(CALIB.step>=2||!navigator.getGamepads)CALIB=null;return}for(let i=0;i<pauseItems().length;i++){const yy=156+i*28;if(y>yy-22&&y<yy+6&&x>260&&x<700){pI=i;pauseAct(i,x>480?1:-1);break}}}}
 function drawPauseExtra(){
  if(CALIB){ctx.fillStyle='#08030a';ctx.fillRect(0,0,W,H);T('RIGHT STICK SETUP',W/2,150,34,'#fff');T(CALIB.msg||'',W/2,230,20,CALIB.step>=2?'#7fe39a':'#ffd36a');
   T('This teaches the game which stick on YOUR controller plays the C buttons.',W/2,290,14,'#b09c9e');T('Live axes: '+(CALIB.live||'-'),W/2,340,13,'#9fe8ff');T('Esc / Start to cancel',W/2,420,14,'#b09c9e');return}
@@ -3422,12 +3422,12 @@ function ruins(t){
 function drawIntro(){const t=INTRO.t;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
  const fadeIn=(u,a)=>Math.min(1,u/a);
  if(t<IN_T[0]){const u=t/IN_T[0];boom('drone',55,2.6,'sawtooth',.05);
-  const bg=ctx.createLinearGradient(0,0,W,0);bg.addColorStop(0,'#030612');bg.addColorStop(1,'#0a0310');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  const bg=ctx.createLinearGradient(0,0,W,0);bg.addColorStop(0,'#030612');bg.addColorStop(1,'#0a0310');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);introBG5(0,u,t);
   introHero(W*.52-u*40,H*.5+u*20,7.6+u*.9,Math.PI/2-.75,'hand',t);
   ctx.save();ctx.globalCompositeOperation='lighter';const l=ctx.createLinearGradient(0,0,W*.6,0);l.addColorStop(0,'rgba(60,120,255,.35)');l.addColorStop(1,'rgba(60,120,255,0)');ctx.fillStyle=l;ctx.fillRect(0,0,W,H);ctx.restore();
   embers(t,26,'rgba(120,180,255,A)',1);vignette(.95);bars(62);ctx.fillStyle='rgba(0,0,0,'+(1-fadeIn(t,.8))+')';ctx.fillRect(0,0,W,H)}
  else if(t<IN_T[1]){const u=(t-IN_T[0])/(IN_T[1]-IN_T[0]);
-  ctx.fillStyle='#04040c';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#04040c';ctx.fillRect(0,0,W,H);introBG5(1,u,t);
   introHero(W*.44+u*30,H*.42-u*22,7.4,-Math.PI/2+1.0,'head',t);
   ctx.save();ctx.globalCompositeOperation='lighter';const rim=ctx.createLinearGradient(W*.75,0,W*.3,0);rim.addColorStop(0,'rgba(255,90,60,.35)');rim.addColorStop(1,'rgba(255,90,60,0)');ctx.fillStyle=rim;ctx.fillRect(0,0,W,H);ctx.restore();
   ctx.save();ctx.globalCompositeOperation='lighter';const l=ctx.createRadialGradient(W*.8,H*.2,10,W*.8,H*.2,500);l.addColorStop(0,'rgba(80,140,255,.4)');l.addColorStop(1,'rgba(80,140,255,0)');ctx.fillStyle=l;ctx.fillRect(0,0,W,H);ctx.restore();
@@ -6300,6 +6300,8 @@ function lighting(){const s=lightRes(),dw=DK2.width,dh=DK2.height,T=RT5[(room&&r
  const hole=(x,y,r,a)=>{if(n>=96||!(r>0)||!isFinite(x)||!isFinite(y))return;if(x+r<-W||x-r>2*W||y+r<-H||y-r>2*H)return;n++;D2.globalAlpha=a;D2.drawImage(HOLE,(x-r)*s,(y-r)*s,2*r*s,2*r*s)};
  const LL=lights();
  for(const l of LL)hole(l.x,l.y,l.r*(.92+Math.sin(time*11+l.x)*(calm?.03:.08))*(1-.55*dk),.8*(1-.5*dk));
+ /* (v33) impacts, sword swings and charging attack circles light the room */
+ const DL=typeof dynLights5==='function'?dynLights5():[];for(const d of DL)hole(d.x,d.y,d.r,Math.min(.95,d.a));
  for(const e of enemies)if(e.lanS&&time-e.lanS.t<.12&&!e.dead)hole(e.lanS.x,e.lanS.y,200*pj(e.x,e.y).s,.95);
  for(const q of RP){if(q.P.dead)continue;const pp=pj(q.P.x,q.P.y);hole(pp.x,pp.y-45*pp.s,(q.P.dtT>0?330:250)*pp.s,.92)}
  for(const e of enemies)if(e.st!=='spawn'){const q=pj(e.x,e.y);hole(q.x,q.y-40*q.s,(e.t==='brute'||e.t==='boss'?110:80)*q.s,.55)}
@@ -6311,6 +6313,7 @@ function lighting(){const s=lightRes(),dw=DK2.width,dh=DK2.height,T=RT5[(room&&r
   L5.setTransform(1,0,0,1,0,0);L5.globalCompositeOperation='source-over';L5.globalAlpha=1;L5.clearRect(0,0,dw,dh);L5.globalCompositeOperation='lighter';
   const glw=(x,y,r,col,a)=>{if(!(r>0)||!isFinite(x)||!isFinite(y)||x+r<-60||x-r>W+60)return;L5.globalAlpha=a;L5.drawImage(lightSpr5(col),(x-r)*s,(y-r)*s,2*r*s,2*r*s)};
   for(const l of LL){const fl=(1+Math.sin(time*11+l.x*.3)*(calm?.04:.1)+Math.sin(time*23+l.x)*(calm?0:.04))*(1-.5*dk);glw(l.x,l.y+(l.f?10:16),l.r*1.3*fl,T.tl,.62*(1-.4*dk));glw(l.x,l.y,l.r*.45*fl,'#ffe0a0',.5)}
+  for(const d of DL)glw(d.x,d.y,d.r*1.1,d.col,d.a*.7);
   for(const q of RP){if(q.P.dead)continue;const pp=pj(q.P.x,q.P.y);glw(pp.x,pp.y-40*pp.s,140*pp.s,q.P.dtT>0?'#ff6a8a':'#b8c8ff',q.P.dtT>0?.28:.13)}
   for(const e of enemies)if(e.lanS&&time-e.lanS.t<.12&&!e.dead){const ps=pj(e.x,e.y).s;glw(e.lanS.x,e.lanS.y,230*ps,'#8affd0',.6);glw(e.lanS.x,e.lanS.y,60*ps,'#e8fff4',.5)}
   let k2=0;for(const b of ebul){if(k2++>24)break;const q=pj(b.x,b.y);glw(q.x,q.y-24*q.s,52*q.s,typeof b.col==='string'&&b.col.length===7?b.col:'#6aa8ff',.45)}
@@ -6573,6 +6576,224 @@ function maeHand(e,h,i,w,V,wrist,spec,specD,glowC){const q=pj(h.x,h.y),hs=q.s*(V
   if(!w){const d=[tp[0]-j2[0],tp[1]-j2[1]],n=Math.hypot(d[0],d[1])||1;spike3(tp,[tp[0]+d[0]/n*6*hs,tp[1]+d[1]/n*6*hs],2.8*hs,'#20232b')}}
  /* a rune burning on the back of the hand */
  if(!w){const c=L(1,-33);ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(140,220,255,.75)';ctx.lineWidth=1.3*hs;ctx.beginPath();ctx.arc(c[0],c[1],5*hs,0,7);ctx.moveTo(c[0],c[1]-7.5*hs);ctx.lineTo(c[0],c[1]+7.5*hs);ctx.moveTo(c[0]-5.5*hs,c[1]+2.5*hs);ctx.lineTo(c[0]+5.5*hs,c[1]+2.5*hs);ctx.stroke();ctx.restore()}}
+
+/* ====================================================================
+   v33 - CONTROLLERS, TITLE, INTRO, LIGHT
+   1. Every controller plays like a PS5 controller. Some Xbox-style
+      controllers (and some phones/tablets) report their face buttons by
+      LABEL instead of by POSITION, so B jumped and X swung the sword.
+      The game now learns where each button really is: the first time a
+      non-PlayStation controller is used on the title screen it asks for
+      four presses (bottom, right, left, top), saved per controller. It can
+      be redone any time from Settings > BUTTON SETUP. An Xbox controller
+      that calls itself "Xbox Wireless Controller" is no longer mistaken
+      for a PlayStation one (it showed the wrong button symbols).
+   2. A new title screen: a gothic cathedral at the edge of the Hollow
+      under a blood moon, drifting clouds, distant lightning, moonbeams,
+      ruined arches lit by hellfire, a lake of fire that mirrors it all,
+      and rolling fog; the hero is backlit by the glow.
+   3. The intro shots get real backdrops: the Hollow itself (a swirling
+      abyss with falling debris) and a cathedral window pouring colored
+      light.
+   4. Combat light: impacts and explosions flash light across the room,
+      sword swings light up the floor around the swing, and boss attack
+      circles glow red as they charge.
+   5. Blades catch the light: a glint runs along every sword, spear and
+      axe now and then.
+   ==================================================================== */
+
+/* ---------- 1. controllers ---------- */
+const PADFIX={map:{},on:null,asked:{}};
+try{const s=JSON.parse(localStorage.getItem('hh_face')||'{}');if(s&&typeof s==='object')PADFIX.map=s}catch(e){}
+const PADRAW=(typeof navigator!=='undefined'&&navigator&&typeof navigator.getGamepads==='function')?navigator.getGamepads.bind(navigator):null;
+function padRaw(){try{return PADRAW?[...PADRAW()]:[]}catch(e){return[]}}
+const PADOFF={pressed:false,touched:false,value:0};
+function padIsPS(id){id=(id||'').toLowerCase();return!/xbox|045e|xinput/.test(id)&&/054c|playstation|dualshock|dualsense|wireless controller/.test(id)}
+/* what the rest of the game sees: the face buttons in PlayStation positions (or nothing while the setup screen is open) */
+function padView(p){if(!p||!p.connected)return p;const M=PADFIX.map[p.id],set=PADFIX.on;
+ if(!set&&(!M||M.join()==='0,1,2,3'))return p;
+ const B=[];for(let i=0;i<p.buttons.length;i++)B.push(set?PADOFF:p.buttons[i]);
+ if(!set){for(let i=0;i<4;i++){const s=M[i];if(s>=0&&s<p.buttons.length)B[i]=p.buttons[s]}for(const s of M)if(s>3&&s<B.length)B[s]=PADOFF}
+ return {id:p.id,index:p.index,connected:true,mapping:p.mapping,timestamp:p.timestamp,axes:set?Array.from(p.axes,()=>0):p.axes,buttons:B,vibrationActuator:p.vibrationActuator,hapticActuators:p.hapticActuators}}
+if(PADRAW)try{navigator.getGamepads=function(){let L;try{L=PADRAW()}catch(e){return[]}const out=[];for(let i=0;i<L.length;i++)out.push(L[i]?padView(L[i]):L[i]);return out}}catch(e){}
+const PADSTEP=[{n:'BOTTOM',ps:'✕',xb:'A',act:'JUMP'},{n:'RIGHT',ps:'○',xb:'B',act:'DASH'},{n:'LEFT',ps:'□',xb:'X',act:'SHOOT'},{n:'TOP',ps:'△',xb:'Y',act:'SWORD ATTACK'}];
+function padSetStart(auto,p){p=p||padRaw().find(q=>q&&q.connected);if(!p){if(!auto){PADFIX.on={none:1,t:0}}return}
+ PADFIX.on={id:p.id,idx:p.index,step:0,got:[],prev:Array.from(p.buttons,b=>!!(b&&b.pressed)),auto:!!auto,t:0,done:0,msg:'',ps:padIsPS(p.id)}}
+function padSetSave(){try{localStorage.setItem('hh_face',JSON.stringify(PADFIX.map))}catch(e){}}
+function padSetTick(dt){const S=PADFIX.on;if(!S)return;S.t+=dt;
+ if(S.none){if(S.t>2.2||TC&&TC.tap)PADFIX.on=null;return}
+ const p=padRaw().find(q=>q&&q.connected&&q.index===S.idx);if(!p){PADFIX.on=null;return}
+ const now=Array.from(p.buttons,b=>!!(b&&b.pressed));
+ if(S.done){if(S.t>S.done+1.8)PADFIX.on=null;S.prev=now;return}
+ for(let i=0;i<now.length;i++){if(!now[i]||S.prev[i])continue;
+  if(i===8||i===9){if(S.auto){PADFIX.map[S.id]=[0,1,2,3];padSetSave()}PADFIX.on=null;return}
+  if(i>7)continue;
+  if(S.got.indexOf(i)>=0){S.msg='That button is already set - press the '+PADSTEP[S.step].n.toLowerCase()+' one';continue}
+  S.got.push(i);S.step++;S.msg='';try{sfx(620+S.step*140,.07,'triangle',.06)}catch(e){}
+  if(S.step>=4){PADFIX.map[S.id]=S.got.slice();padSetSave();S.done=S.t;try{sfx(1250,.12,'triangle',.06)}catch(e){}}
+  break}
+ S.prev=now}
+/* the first time a new non-PlayStation controller presses a face button on the title screen, ask */
+function padSetAuto(){if(PADFIX.on||typeof state==='undefined'||state!=='title')return;
+ for(const p of padRaw()){if(!p||!p.connected||PADFIX.map[p.id]||PADFIX.asked[p.id]||padIsPS(p.id))continue;
+  if([0,1,2,3].some(i=>p.buttons[i]&&p.buttons[i].pressed)){padSetStart(true,p);return}}}
+/* (checked before the title reads the controller, so that first press does not also pick a menu item) */
+{const _frP=frame;frame=function(now){try{padSetAuto()}catch(e){}const r=_frP.apply(this,arguments);
+ /* the setup screen is drawn last, over everything (the title screen draws itself late) */
+ try{const t=performance.now(),dt=PADT5?Math.min(.05,(t-PADT5)/1000):0;PADT5=t;padSetTick(dt);if(PADFIX.on)drawPadSet()}catch(e){}return r}}
+let PADT5=0;
+if(typeof window!=='undefined')try{window.addEventListener('keydown',ev=>{if(PADFIX.on&&(ev.code==='Escape'||ev.code==='Enter'))PADFIX.on=null},true)}catch(e){}
+/* Settings: BUTTON SETUP */
+{const _piP=pauseItems;pauseItems=function(){const L=_piP();L.push(['BUTTON SETUP','✕ ○ □ △ / A B X Y']);return L}}
+{const _paP=pauseAct;pauseAct=function(i,dir){if(i===pauseItems().length-1&&pauseItems()[i][0]==='BUTTON SETUP'){padSetStart(false);return}_paP(i,dir)}}
+/* an Xbox controller is an Xbox controller (its name used to match the PlayStation check) */
+{const _prP=padRead;padRead=function(p,I,slot){_prP(p,I,slot);if(padSel==='auto'&&p&&/xbox|045e|xinput/i.test(p.id||''))kinds[p.index]='xbox'}}
+function drawPadSet(){const S=PADFIX.on;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+ ctx.fillStyle='rgba(6,3,10,.97)';ctx.fillRect(0,0,W,H);
+ if(S.none){T('No controller found',W/2,250,26,'#ffd36a');T('Connect it, press any button on it, then try again.',W/2,290,15,'#d8dbe4');ctx.restore();return}
+ T(S.auto?'NEW CONTROLLER':'BUTTON SETUP',W/2,64,30,'#fff');
+ T('Press the glowing button, so it plays like a PS5 controller',W/2,96,14,'#cbd2e6');
+ /* a controller drawing */
+ const cx=W/2,cy=268;ctx.lineJoin='round';
+ const body=()=>{ctx.beginPath();ctx.moveTo(cx-150,cy-62);ctx.bezierCurveTo(cx-60,cy-82,cx+60,cy-82,cx+150,cy-62);ctx.bezierCurveTo(cx+205,cy-50,cx+235,cy+70,cx+212,cy+118);ctx.bezierCurveTo(cx+190,cy+150,cx+140,cy+128,cx+112,cy+76);ctx.bezierCurveTo(cx+60,cy+50,cx-60,cy+50,cx-112,cy+76);ctx.bezierCurveTo(cx-140,cy+128,cx-190,cy+150,cx-212,cy+118);ctx.bezierCurveTo(cx-235,cy+70,cx-205,cy-50,cx-150,cy-62);ctx.closePath()};
+ const g=ctx.createLinearGradient(0,cy-80,0,cy+140);g.addColorStop(0,'#3a3f52');g.addColorStop(1,'#15171f');ctx.fillStyle=g;body();ctx.fill();ctx.strokeStyle='#8a93b0';ctx.lineWidth=2;body();ctx.stroke();
+ /* sticks and d-pad */
+ for(const [x,y] of [[cx-120,cy-14],[cx+62,cy+40]]){ctx.fillStyle='#0b0c11';ctx.beginPath();ctx.arc(x,y,24,0,7);ctx.fill();ctx.fillStyle='#2b2f3e';ctx.beginPath();ctx.arc(x,y,16,0,7);ctx.fill()}
+ ctx.fillStyle='#262a37';ctx.fillRect(cx-74,cy+28,40,13);ctx.fillRect(cx-60,cy+14,13,40);
+ /* face buttons */
+ const FB=[[0,32],[32,0],[-32,0],[0,-32]],bx=cx+122,by=cy-14,cols=S.ps?['#6f9cff','#ff6f83','#ff9be0','#5fdc9f']:['#5fdc7f','#ff6a6a','#6f9cff','#ffd45a'];
+ for(let i=0;i<4;i++){const x=bx+FB[i][0],y=by+FB[i][1],cur=!S.done&&i===S.step,did=i<S.step||S.done;const pu=cur?.5+.5*Math.sin(S.t*8):0;
+  if(cur){ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,230,140,'+(.25+.3*pu).toFixed(3)+')';ctx.beginPath();ctx.arc(x,y,24+pu*6,0,7);ctx.fill();ctx.restore()}
+  ctx.fillStyle=did?'#1d3a26':'#101218';ctx.beginPath();ctx.arc(x,y,17,0,7);ctx.fill();ctx.strokeStyle=cur?'#ffe27a':did?'#7fe39a':'#5a6078';ctx.lineWidth=cur?3:2;ctx.stroke();
+  T(S.ps?PADSTEP[i].ps:PADSTEP[i].xb,x,y+6,16,cols[i])}
+ if(S.done){T('All set!',W/2,446,26,'#7fe39a');T('Bottom = jump, top = sword, right = dash, left = shoot - just like ✕ △ ○ □ on PS5',W/2,478,14,'#d8dbe4')}
+ else{const st=PADSTEP[S.step];T('Press the '+st.n+' button  ('+st.xb+' on Xbox, '+st.ps+' on PlayStation)',W/2,442,19,'#ffe27a');
+  T('It will be '+st.act,W/2,470,15,'#cbd2e6');if(S.msg)T(S.msg,W/2,496,13,'#ff9aa8');
+  ctx.globalAlpha=.75;T('Skip: press START / OPTIONS / MENU',W/2,H-14,11,'#b8b0c0');ctx.globalAlpha=1}
+ ctx.restore()}
+
+/* ---------- 2. the title screen ---------- */
+const TT5={rs:0};
+function tt5Canvas(w,h){const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w*RS));c.height=Math.max(1,Math.ceil(h*RS));const x=c.getContext('2d');x.scale(RS,RS);return [c,x]}
+function tt5Build(){TT5.rs=RS;const R=rng5(9137);
+ /* the blood moon */
+ {const [c,x]=tt5Canvas(200,200);const g=x.createRadialGradient(84,82,8,100,100,72);g.addColorStop(0,'#ffe6c8');g.addColorStop(.45,'#ff8a58');g.addColorStop(.85,'#c02a2c');g.addColorStop(1,'#6a0e1a');x.fillStyle=g;x.beginPath();x.arc(100,100,70,0,7);x.fill();
+  x.save();x.beginPath();x.arc(100,100,70,0,7);x.clip();for(let i=0;i<26;i++){const a=R()*6.28,d=R()*60,r=3+R()*13;x.fillStyle='rgba(110,16,24,'+(.08+R()*.14).toFixed(3)+')';x.beginPath();x.arc(100+Math.cos(a)*d,100+Math.sin(a)*d,r,0,7);x.fill()}
+  const sh=x.createLinearGradient(40,40,170,170);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(.6,'rgba(0,0,0,.05)');sh.addColorStop(1,'rgba(20,0,8,.6)');x.fillStyle=sh;x.fillRect(0,0,200,200);x.restore();TT5.moon=c}
+ /* clouds: soft dark banks lit red from below */
+ {const [c,x]=tt5Canvas(1200,190);for(let i=0;i<70;i++){const px=R()*1200,py=40+R()*110,rx=50+R()*120,ry=16+R()*26;
+   const g=x.createRadialGradient(px,py-ry*.3,2,px,py,rx);g.addColorStop(0,'rgba(40,22,40,.55)');g.addColorStop(.6,'rgba(26,12,28,.35)');g.addColorStop(1,'rgba(20,8,20,0)');x.save();x.translate(px,py);x.scale(1,ry/rx);x.translate(-px,-py);x.fillStyle=g;x.beginPath();x.arc(px,py,rx,0,7);x.fill();x.restore();
+   if(R()<.5){const l=x.createLinearGradient(0,py,0,py+ry);l.addColorStop(0,'rgba(255,90,60,0)');l.addColorStop(1,'rgba(255,90,60,.10)');x.fillStyle=l;x.beginPath();x.ellipse(px,py+ry*.4,rx*.8,ry*.5,0,0,7);x.fill()}}
+  TT5.cloud=c}
+ /* the cathedral: towers, rose window, lancets, buttresses */
+ {const [c,x]=tt5Canvas(W,H*.8);const base=H*.74,cx=W/2,col='#140b18',rim='rgba(255,120,90,.35)';
+  const tower=(tx,tw,top)=>{x.fillStyle=col;x.beginPath();x.moveTo(tx-tw/2,base);x.lineTo(tx-tw/2,top+60);x.lineTo(tx-tw/2-8,top+60);x.lineTo(tx-tw/2-8,top+46);x.lineTo(tx-tw*.3,top+40);x.lineTo(tx,top-60);x.lineTo(tx+tw*.3,top+40);x.lineTo(tx+tw/2+8,top+46);x.lineTo(tx+tw/2+8,top+60);x.lineTo(tx+tw/2,top+60);x.lineTo(tx+tw/2,base);x.closePath();x.fill();
+   for(const s of[-1,1]){x.beginPath();x.moveTo(tx+s*(tw/2+2),top+46);x.lineTo(tx+s*(tw/2+5),top+8);x.lineTo(tx+s*(tw/2+9),top+46);x.fill()}
+   x.strokeStyle=rim;x.lineWidth=1.2;x.beginPath();x.moveTo(tx,top-60);x.lineTo(tx+tw*.3,top+40);x.stroke();
+   for(let k=0;k<3;k++){const wy=top+90+k*78,wh=48;const g=x.createLinearGradient(0,wy-wh,0,wy+8);g.addColorStop(0,'rgba(255,190,110,.9)');g.addColorStop(1,'rgba(200,40,30,.7)');x.fillStyle=g;x.beginPath();x.moveTo(tx-7,wy);x.lineTo(tx-7,wy-wh+10);x.quadraticCurveTo(tx,wy-wh-6,tx+7,wy-wh+10);x.lineTo(tx+7,wy);x.closePath();x.fill();x.fillStyle=col;x.fillRect(tx-.8,wy-wh+2,1.6,wh)}};
+  /* nave and gable */
+  x.fillStyle=col;x.beginPath();x.moveTo(cx-150,base);x.lineTo(cx-150,108);x.lineTo(cx,30);x.lineTo(cx+150,108);x.lineTo(cx+150,base);x.closePath();x.fill();
+  x.strokeStyle=rim;x.lineWidth=1.4;x.beginPath();x.moveTo(cx,30);x.lineTo(cx+150,108);x.stroke();
+  /* flying buttresses */
+  for(const s of[-1,1]){x.fillStyle='#10091a';x.beginPath();x.moveTo(cx+s*150,base);x.lineTo(cx+s*150,200);x.quadraticCurveTo(cx+s*260,215,cx+s*300,base);x.closePath();x.fill();
+   x.fillStyle=col;for(let k=0;k<2;k++){const bx=cx+s*(330+k*70);x.beginPath();x.moveTo(bx-14,base);x.lineTo(bx-14,250+k*40);x.lineTo(bx,215+k*40);x.lineTo(bx+14,250+k*40);x.lineTo(bx+14,base);x.closePath();x.fill()}}
+  tower(cx-205,86,58);tower(cx+205,86,58);
+  /* the rose window */
+  {const rx=cx,ry=148,r=64;const g=x.createRadialGradient(rx,ry,4,rx,ry,r);g.addColorStop(0,'#f0c890');g.addColorStop(.35,'#d8702c');g.addColorStop(.75,'#9a2022');g.addColorStop(1,'#3a0810');x.fillStyle=g;x.beginPath();x.arc(rx,ry,r,0,7);x.fill();
+   x.strokeStyle=col;x.lineWidth=4;x.beginPath();x.arc(rx,ry,r,0,7);x.stroke();x.lineWidth=2.4;x.beginPath();x.arc(rx,ry,r*.42,0,7);x.stroke();
+   x.beginPath();for(let k=0;k<12;k++){const a=k/12*6.283;x.moveTo(rx+Math.cos(a)*r*.42,ry+Math.sin(a)*r*.42);x.lineTo(rx+Math.cos(a)*r,ry+Math.sin(a)*r)}x.stroke();
+   x.lineWidth=1.6;x.beginPath();for(let k=0;k<12;k++){const a=(k+.5)/12*6.283;x.moveTo(rx+Math.cos(a)*r*.78+r*.14,ry+Math.sin(a)*r*.78);x.arc(rx+Math.cos(a)*r*.78,ry+Math.sin(a)*r*.78,r*.14,0,7)}x.stroke()}
+  /* the great door, lit from within */
+  {const g=x.createLinearGradient(0,base-150,0,base);g.addColorStop(0,'rgba(255,150,80,.65)');g.addColorStop(1,'rgba(255,60,30,.9)');x.fillStyle=g;x.beginPath();x.moveTo(cx-34,base);x.lineTo(cx-34,base-110);x.quadraticCurveTo(cx,base-160,cx+34,base-110);x.lineTo(cx+34,base);x.closePath();x.fill()}
+  /* lancet windows along the nave */
+  for(const s of[-1,1])for(let k=0;k<2;k++){const wx=cx+s*(78+k*34),wy=base-120;const g=x.createLinearGradient(0,wy-70,0,wy);g.addColorStop(0,'rgba(255,170,90,.75)');g.addColorStop(1,'rgba(170,30,30,.55)');x.fillStyle=g;x.beginPath();x.moveTo(wx-7,wy);x.lineTo(wx-7,wy-58);x.quadraticCurveTo(wx,wy-78,wx+7,wy-58);x.lineTo(wx+7,wy);x.closePath();x.fill()}
+  /* broken stones on the roofline */
+  x.fillStyle=col;for(let k=0;k<16;k++){const px=cx-140+k*18.5,h=4+R()*10;x.fillRect(px,108-(px<cx?(px-(cx-150))*.52:(cx+150-px)*.52)-h+2,7,h)}
+  TT5.cath=c}
+ /* ruined arches and columns at both sides, edges lit by the fire below */
+ {const [c,x]=tt5Canvas(W,H);const by=H*.86;
+  const col=(px,w,h,s)=>{x.fillStyle='#07040a';x.beginPath();x.moveTo(px,by);x.lineTo(px,by-h);x.lineTo(px+w*.35,by-h-8-R()*14);x.lineTo(px+w*.6,by-h+6);x.lineTo(px+w,by-h-4-R()*10);x.lineTo(px+w,by);x.closePath();x.fill();
+   x.fillStyle='#0d0710';x.fillRect(px-4,by-h*.08,w+8,h*.08);x.fillRect(px-3,by-h+10,w+6,7);
+   const g=x.createLinearGradient(0,by-h,0,by);g.addColorStop(0,'rgba(255,110,60,.05)');g.addColorStop(1,'rgba(255,110,60,.55)');x.strokeStyle=g;x.lineWidth=2;x.beginPath();x.moveTo(s>0?px+w:px,by);x.lineTo(s>0?px+w:px,by-h+6);x.stroke()};
+  const arch=(ax,aw,ah,s)=>{x.strokeStyle='#07040a';x.lineWidth=16;x.beginPath();x.moveTo(ax-aw/2,by);x.lineTo(ax-aw/2,by-ah);x.quadraticCurveTo(ax,by-ah-aw*.75,ax+aw/2,by-ah);x.lineTo(ax+aw/2,by-ah*.55);x.stroke();
+   x.strokeStyle='rgba(255,110,60,.35)';x.lineWidth=1.5;x.beginPath();x.moveTo(ax+s*aw/2+s*8,by);x.lineTo(ax+s*aw/2+s*8,by-ah*.55);x.stroke()};
+  arch(110,120,170,1);col(18,44,250,1);col(210,38,170,1);arch(W-110,120,150,-1);col(W-62,44,270,-1);col(W-250,36,140,-1);
+  TT5.ruin=c}
+ /* fog bank */
+ {const [c,x]=tt5Canvas(640,90);for(let i=0;i<30;i++){const px=R()*640,py=38+R()*14,r=Math.min(36,py-2,88-py)*(.7+R()*.3);for(const o of[-640,0,640]){const g=x.createRadialGradient(px+o,py,1,px+o,py,r);g.addColorStop(0,'rgba(120,80,120,.16)');g.addColorStop(1,'rgba(120,80,120,0)');x.fillStyle=g;x.save();x.translate(px+o,py);x.scale(2.6,1);x.translate(-px-o,-py);x.beginPath();x.arc(px+o,py,r,0,7);x.fill();x.restore()}}TT5.fog=c}}
+function ruins(t){if(TT5.rs!==RS||!TT5.cath)tt5Build();
+ const hz=H*.74;
+ /* sky */
+ const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#020309');g.addColorStop(.32,'#0c0618');g.addColorStop(.58,'#2a0a1e');g.addColorStop(.72,'#6c1418');g.addColorStop(.8,'#a8301c');g.addColorStop(.88,'#3a0a0c');g.addColorStop(1,'#0c0305');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ /* stars */
+ ctx.fillStyle='rgba(220,210,255,.5)';for(let i=0;i<40;i++){const sx=(i*137.7)%W,sy=(i*61.3)%(H*.36),tw=.4+.6*Math.abs(Math.sin(t*1.3+i));if(tw>.55)ctx.fillRect(sx,sy,1.3,1.3)}
+ /* blood moon, halo and moonbeams */
+ const mx=W*.82,my=H*.2,mr=58+Math.sin(t*.4)*1.5;
+ ctx.save();ctx.globalCompositeOperation='lighter';let h=ctx.createRadialGradient(mx,my,mr*.6,mx,my,mr*3.6);h.addColorStop(0,'rgba(255,90,60,.4)');h.addColorStop(.4,'rgba(200,40,40,.12)');h.addColorStop(1,'rgba(120,0,20,0)');ctx.fillStyle=h;ctx.fillRect(mx-mr*3.6,my-mr*3.6,mr*7.2,mr*7.2);
+ for(let i=0;i<5;i++){const a=2.15+i*.13+Math.sin(t*.12+i)*.03,len=900,wd=.035+i%2*.02;ctx.fillStyle='rgba(255,120,90,'+(.035+(i%3)*.012).toFixed(3)+')';ctx.beginPath();ctx.moveTo(mx,my);ctx.lineTo(mx+Math.cos(a-wd)*len,my+Math.sin(a-wd)*len);ctx.lineTo(mx+Math.cos(a+wd)*len,my+Math.sin(a+wd)*len);ctx.closePath();ctx.fill()}ctx.restore();
+ const ox2=-((t*4+400)%1200);ctx.globalAlpha=.55;ctx.drawImage(TT5.cloud,ox2,H*.2,1200,150);ctx.drawImage(TT5.cloud,ox2+1200,H*.2,1200,150);ctx.globalAlpha=1;
+ ctx.drawImage(TT5.moon,mx-mr*200/140,my-mr*200/140,mr*400/140,mr*400/140);
+ /* lightning far away, every few seconds */
+ const per=6.5,k=Math.floor(t/per),lt=t-k*per;let flash=0;
+ if(lt<.45){const R=rng5(k*977+13),lx=W*(.08+R()*.84),fl=lt<.08?1:lt<.16?.3:lt<.24?.8:Math.max(0,1-(lt-.24)/.2);flash=fl;
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='rgba(210,190,255,'+(.85*fl).toFixed(3)+')';ctx.lineWidth=2;ctx.lineJoin='round';ctx.beginPath();let px=lx,py=H*.06;ctx.moveTo(px,py);const br=[];
+  for(let s=0;s<11;s++){px+=(R()-.5)*34;py+=H*.055;ctx.lineTo(px,py);if(R()<.3)br.push([px,py])}ctx.stroke();ctx.lineWidth=1;for(const [bx,by] of br){ctx.beginPath();ctx.moveTo(bx,by);let qx=bx,qy=by;for(let s=0;s<3;s++){qx+=(R()-.2)*24;qy+=18;ctx.lineTo(qx,qy)}ctx.stroke()}
+  ctx.fillStyle='rgba(190,170,255,'+(.10*fl).toFixed(3)+')';ctx.fillRect(0,0,W,H);ctx.restore()}
+ /* clouds drifting over the moon */
+ const cw=1200,ox=-((t*9)%cw);ctx.globalAlpha=.6;ctx.drawImage(TT5.cloud,ox,H*.02,cw,190);ctx.drawImage(TT5.cloud,ox+cw,H*.02,cw,190);ctx.globalAlpha=1;
+ if(flash>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.35*flash;ctx.drawImage(TT5.cloud,ox,H*.02,cw,190);ctx.drawImage(TT5.cloud,ox+cw,H*.02,cw,190);ctx.restore()}
+ /* the cathedral */
+ const sway=Math.sin(t*.15)*4;ctx.drawImage(TT5.cath,sway,0,W,H*.8);
+ if(flash>0){ctx.save();ctx.globalAlpha=.25*flash;ctx.globalCompositeOperation='lighter';ctx.fillStyle='#b0a0ff';ctx.fillRect(0,0,W,hz);ctx.restore()}
+ {const dg=ctx.createRadialGradient(W/2,H*.6,30,W/2,H*.6,300);dg.addColorStop(0,'rgba(4,2,8,.42)');dg.addColorStop(1,'rgba(4,2,8,0)');ctx.fillStyle=dg;ctx.fillRect(W/2-300,H*.6-300,600,600)}
+ /* hellfire along the horizon */
+ ctx.save();ctx.globalCompositeOperation='lighter';const pu=.85+.15*Math.sin(t*1.7);let m=ctx.createRadialGradient(W/2,hz+6,10,W/2,hz+6,520);m.addColorStop(0,'rgba(255,120,50,'+(.5*pu).toFixed(3)+')');m.addColorStop(.5,'rgba(255,50,30,'+(.18*pu).toFixed(3)+')');m.addColorStop(1,'rgba(120,0,0,0)');ctx.fillStyle=m;ctx.fillRect(0,hz-200,W,400);ctx.restore();
+ /* a lake of fire that mirrors the cathedral */
+ {const lh=H*.12,y0=hz;const lg=ctx.createLinearGradient(0,y0,0,y0+lh);lg.addColorStop(0,'#3a0c0e');lg.addColorStop(1,'#120406');ctx.fillStyle=lg;ctx.fillRect(0,y0,W,lh);
+  ctx.save();ctx.beginPath();ctx.rect(0,y0,W,lh);ctx.clip();ctx.globalAlpha=.24;ctx.translate(Math.sin(t*1.3)*2,y0+lh);ctx.scale(1,-lh/hz);ctx.drawImage(TT5.cath,sway,0,W,H*.8);ctx.restore();
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,140,80,.16)';for(let i=0;i<14;i++){const yy=y0+4+i*lh/14,xx=(i*173+t*(8+i%3*5))%W;ctx.fillRect(xx-60,yy,120,1)}ctx.restore()}
+ /* fog over the water */
+ ctx.globalAlpha=.6;const fx=-((t*14)%640);for(let k2=0;k2<3;k2++)ctx.drawImage(TT5.fog,fx+k2*640,hz-40,640,90);ctx.globalAlpha=1;
+ /* ruins */
+ ctx.drawImage(TT5.ruin,0,0,W,H);
+ /* the ledge the hero stands on, and the light behind the hero */
+ ctx.save();ctx.globalCompositeOperation='lighter';const bl=ctx.createRadialGradient(W/2,H*.7,10,W/2,H*.7,230);bl.addColorStop(0,'rgba(255,120,70,.42)');bl.addColorStop(1,'rgba(255,60,30,0)');ctx.fillStyle=bl;ctx.fillRect(W/2-230,H*.7-230,460,460);ctx.restore();
+ const lg2=ctx.createLinearGradient(0,H*.86,0,H);lg2.addColorStop(0,'#1a0c10');lg2.addColorStop(1,'#050204');ctx.fillStyle=lg2;ctx.fillRect(0,H*.86,W,H*.14);
+ ctx.fillStyle='rgba(255,130,80,.35)';ctx.fillRect(0,H*.86,W,1.5);
+ ctx.globalAlpha=.45;const fx2=-((t*22+200)%640);for(let k2=0;k2<3;k2++)ctx.drawImage(TT5.fog,fx2+k2*640,H*.83,640,80);ctx.globalAlpha=1}
+
+/* ---------- 3. intro backdrops ---------- */
+const IB5={};
+function introBG5(k,u,t){try{
+ if(k===0){/* the Hollow: a swirling abyss far below */
+  if(!IB5.vx||IB5.rs!==RS){IB5.rs=RS;const s=520,c=document.createElement('canvas');c.width=c.height=Math.ceil(s*RS);const x=c.getContext('2d');x.scale(RS,RS);const R=rng5(4242);
+   try{x.filter='blur(3px)'}catch(e){}for(let i=0;i<1400;i++){const f=Math.pow(R(),.7),arm=(i%3)*2.094,a=arm+f*7.5+(R()-.5)*.9,d=8+f*250,px=s/2+Math.cos(a)*d,py=s/2+Math.sin(a)*d,r=2+f*9+R()*4;x.fillStyle='rgba('+(40+f*50|0)+','+(60+f*60|0)+','+(130+f*90|0)+','+(.05+(1-f)*.08).toFixed(3)+')';x.beginPath();x.arc(px,py,r,0,7);x.fill()}try{x.filter='none'}catch(e){}
+   const g=x.createRadialGradient(s/2,s/2,2,s/2,s/2,90);g.addColorStop(0,'rgba(200,230,255,.9)');g.addColorStop(.3,'rgba(90,140,255,.35)');g.addColorStop(1,'rgba(30,40,120,0)');x.fillStyle=g;x.fillRect(0,0,s,s);IB5.vx=c}
+  ctx.save();ctx.translate(W*.72,H*.62);ctx.rotate(t*.35);ctx.scale(1.6,.9);ctx.globalAlpha=.9;ctx.drawImage(IB5.vx,-260,-260,520,520);ctx.restore();
+  ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<26;i++){const a=i*2.39+t*.5,d=((t*120+i*53)%420),x0=W*.72+Math.cos(a)*(440-d),y0=H*.62+Math.sin(a)*(440-d)*.55;ctx.strokeStyle='rgba(140,180,255,'+(.25*(d/420)).toFixed(3)+')';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0+Math.cos(a)*14,y0+Math.sin(a)*8);ctx.stroke()}ctx.restore();
+  ctx.fillStyle='#050712';for(let i=0;i<7;i++){const R=rng5(i*31+5),x0=(R()*W+t*(20+i*6))%W,y0=((R()*H+t*(70+i*12))%(H+80))-40,s=4+R()*10,r=t*(1+R()*2);ctx.save();ctx.translate(x0,y0);ctx.rotate(r);ctx.beginPath();ctx.moveTo(-s,-s*.4);ctx.lineTo(s*.7,-s*.8);ctx.lineTo(s,s*.5);ctx.lineTo(-s*.4,s*.8);ctx.closePath();ctx.fill();ctx.restore()}}
+ else if(k===1){/* a cathedral window pouring colored light */
+  const wx=W*.78,wy=H*.18;ctx.save();
+  const panes=['rgba(220,40,50,.55)','rgba(250,190,60,.55)','rgba(70,90,220,.5)','rgba(150,50,190,.5)'];for(let r=0;r<5;r++)for(let c2=0;c2<3;c2++){ctx.fillStyle=panes[(r*3+c2)%4];ctx.fillRect(wx-45+c2*30,wy-40+r*28,28,26)}
+  ctx.strokeStyle='#05040a';ctx.lineWidth=4;ctx.strokeRect(wx-46,wy-41,92,142);
+  ctx.globalCompositeOperation='lighter';for(let i=0;i<4;i++){const c=['255,80,80','255,190,90','110,130,255','190,90,255'][i],sx=wx-36+i*24;const g=ctx.createLinearGradient(sx,wy,sx-260,H);g.addColorStop(0,'rgba('+c+',.18)');g.addColorStop(1,'rgba('+c+',0)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(sx-10,wy);ctx.lineTo(sx+12,wy);ctx.lineTo(sx-200+Math.sin(t*.6+i)*8,H);ctx.lineTo(sx-290+Math.sin(t*.6+i)*8,H);ctx.closePath();ctx.fill()}
+  for(let i=0;i<30;i++){const f=((t*.05+i*.033)%1),px=wx-60-f*230+Math.sin(t+i)*12,py=wy+f*(H-wy);ctx.fillStyle='rgba(255,220,180,'+(.4*(1-f)).toFixed(3)+')';ctx.fillRect(px,py,1.6,1.6)}
+  ctx.restore()}}catch(e){}}
+
+/* ---------- 4. combat light ---------- */
+function dynLights5(){const L=[];try{
+ for(const r of rings){if(!r||!(r.t>0)||!(r.m>0))continue;const k=Math.min(1,r.t/r.m),q=pj(r.x,r.y);L.push({x:q.x,y:q.y-14*q.s,r:(r.sc||100)*1.5*q.s,col:typeof r.col==='string'&&r.col.length===7?r.col:'#ffb36a',a:.85*k});if(L.length>10)break}
+ for(const q of RP){const p=q.P;if(!p||p.dead||!(p.swing>0))continue;const k=Math.min(1,p.swing/(p.swingMax||.2)),fx=p.fx||0,fy=p.fy||0,n=Math.hypot(fx,fy)||1,re=(p.reach||60)*.6,pp=pj(p.x+fx/n*re,p.y+fy/n*re*.6);L.push({x:pp.x,y:pp.y-38*pp.s,r:130*pp.s,col:p.dtT>0?'#ff5a7a':'#ffe2b8',a:.5*k})}
+ const hz=room&&room.B&&room.B.hz;if(hz)for(const h of hz){if(!h||h.k!=='c'||!(h.m>0)||!(h.r>0))continue;const k=1-Math.max(0,h.t)/h.m,q=pj(h.x,h.y);L.push({x:q.x,y:q.y,r:h.r*1.5*q.s,col:'#ff3020',a:.4*k*k});if(L.length>26)break}
+}catch(e){}return L}
+
+/* ---------- 5. blades catch the light ---------- */
+{const _dwG=drawWeaponModel;drawWeaponModel=function(w,wt,X,S,side){const r=_dwG(w,wt,X,S,side);try{
+ if(!X||X.tint||!w||!w.tip||!w.o||/gaunt|gun|pistol|fist/i.test(String(wt||'')))return r;
+ const ph=((time*.42+(side||0)*.37+(w.len||0)*.011)%2.4);if(ph>1)return r;
+ const o=S(w.o),tp=S(w.tip),f=.12+ph*.86,x=o[0]+(tp[0]-o[0])*f,y=o[1]+(tp[1]-o[1])*f,k=X.k||1,a=Math.sin(ph*Math.PI);
+ ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(ctx.globalAlpha||1)*.9*a;ctx.drawImage(glowSprite('#ffffff',1),x-9*k,y-9*k,18*k,18*k);
+ ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=Math.max(.8,.9*k);ctx.lineCap='round';const s=6*k*a+2;ctx.beginPath();ctx.moveTo(x-s,y);ctx.lineTo(x+s,y);ctx.moveTo(x,y-s);ctx.lineTo(x,y+s);ctx.stroke();ctx.restore()}catch(e){}return r}}
 
 /* ====================================================================
    FAST (v30) - same pictures, far less work.
