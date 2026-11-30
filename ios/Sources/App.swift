@@ -7,17 +7,32 @@ import WebKit
 
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
-    var window: UIWindow?
-
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        let w = UIWindow(frame: UIScreen.main.bounds)
+        application.isIdleTimerDisabled = true   // the screen stays on while you play
+        return true
+    }
+
+    func application(_ application: UIApplication, configurationForConnecting session: UISceneSession,
+                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let c = UISceneConfiguration(name: "Default", sessionRole: session.role)
+        c.delegateClass = SceneDelegate.self
+        return c
+    }
+}
+
+/// The game's window (newer iPhones require apps to open their windows this way).
+final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
+               options connectionOptions: UIScene.ConnectionOptions) {
+        guard let ws = scene as? UIWindowScene else { return }
+        let w = UIWindow(windowScene: ws)
         w.backgroundColor = .black
         w.rootViewController = GameViewController()
         w.makeKeyAndVisible()
         window = w
-        application.isIdleTimerDisabled = true   // the screen stays on while you play
-        return true
     }
 }
 
