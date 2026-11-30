@@ -1,1 +1,1 @@
-New boss: the Hollow Maestro, a skeletal conductor whose two giant spectral hands drum, sweep, clap and grab across the arena while his baton flicks out music notes. Also includes the v30 speed fix: demons take about half the drawing work with the same look, and no more freeze at doors.
+Hellfire Hollow now also comes as an iPhone and iPad app (Hellfire-Hollow.ipa, installed from your PC with Sideloadly). The game itself is the same as the last update: the Hollow Maestro boss and the smoother frame rate.

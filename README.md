@@ -21,6 +21,17 @@ Both keep saves in `%APPDATA%\Hellfire Hollow\saves.json` (outside the .exe), so
 - Keyboard and USB / Bluetooth PlayStation, Xbox or Switch controllers work.
 - The files are not signed, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**.
 
+## Added in v32: iPhone and iPad app
+- **Hellfire Hollow now builds as an iPhone/iPad app** (Hellfire-Hollow.ipa on the Releases page). It is the same game as on Android and PC, full screen in landscape, with touch controls and controller support, and your saves are kept in the app's own folder.
+- **How to install it for free (from your Windows PC):**
+  1. On the PC, install **iTunes** and **iCloud** from Apple's website (not the Microsoft Store versions; if you have those, uninstall them first). Then install **Sideloadly** from sideloadly.io.
+  2. Download **Hellfire-Hollow.ipa** from the Releases page.
+  3. Plug the iPhone into the PC with a cable and tap **Trust** on the phone.
+  4. Open Sideloadly, drag the .ipa in, type your Apple ID email, press **Start**, and enter your Apple ID password when it asks.
+  5. On the iPhone: **Settings > General > VPN & Device Management**, tap your Apple ID and tap **Trust**. On iOS 16 or newer, also turn on **Settings > Privacy & Security > Developer Mode** (the phone restarts once).
+- **The 7-day limit:** with a free Apple ID, Apple makes sideloaded apps stop opening after 7 days. Plug in and press Start in Sideloadly again (saves stay), or turn on Sideloadly's auto-refresh so the PC renews it over Wi-Fi.
+- When a new build is out, the iPhone app tells you. Install the new .ipa the same way.
+
 ## Added in v31: THE HOLLOW MAESTRO
 - **New boss: the Hollow Maestro**, Conductor of the Pit. A skeletal conductor in a tattered tailcoat with a wild white mane and a crown of thin horns floats above the floor, conducting with a bone baton. Two giant spectral hands, tied to his wrists by ghostly threads and burning with blue soul-fire at the wrists, play the arena like a drum:
   - **Crescendo:** the hands drum their way across the floor toward you, beat after beat. Enraged, he plays more and faster beats, and the last one sends out a shockwave.
