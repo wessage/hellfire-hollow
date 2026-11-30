@@ -1,1 +1,1 @@
-New: realistic stone walls and flagstone floors in every realm, warm torchlight with soft shadows, light shafts and fog, demons that topple and burn away, the Grave Warden boss with a real lantern light, and Gauntlets.
+Smoother frame rate with the same look: demons take about half the drawing work, no more freeze when you go through a door (the next rooms are prepared ahead), split screen draws shared demons once, and laptops use their strong graphics chip. F3 now shows which graphics chip draws the game.

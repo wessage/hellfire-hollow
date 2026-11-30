@@ -36,6 +36,9 @@ ipcMain.on('hh-del', (e, k) => { if (!saves) saves = readSaves(); delete saves[k
 app.commandLine.appendSwitch('ignore-gpu-blocklist');
 app.commandLine.appendSwitch('enable-gpu-rasterization');
 app.commandLine.appendSwitch('enable-zero-copy');
+// laptops with two graphics chips: run the game on the strong one (the one DMC5 uses), not the power-saving one
+app.commandLine.appendSwitch('force_high_performance_gpu');
+app.commandLine.appendSwitch('enable-accelerated-2d-canvas');
 let win = null;
 function createWindow() {
   win = new BrowserWindow({
