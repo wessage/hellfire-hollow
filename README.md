@@ -21,6 +21,15 @@ Both keep saves in `%APPDATA%\Hellfire Hollow\saves.json` (outside the .exe), so
 - Keyboard and USB / Bluetooth PlayStation, Xbox or Switch controllers work.
 - The files are not signed, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**.
 
+## Added in v31: THE HOLLOW MAESTRO
+- **New boss: the Hollow Maestro**, Conductor of the Pit. A skeletal conductor in a tattered tailcoat with a wild white mane and a crown of thin horns floats above the floor, conducting with a bone baton. Two giant spectral hands, tied to his wrists by ghostly threads and burning with blue soul-fire at the wrists, play the arena like a drum:
+  - **Crescendo:** the hands drum their way across the floor toward you, beat after beat. Enraged, he plays more and faster beats, and the last one sends out a shockwave.
+  - **Sweep:** a hand sweeps a long stretch of the floor. Dash out of the row of circles.
+  - **Clap:** the hands fly to both sides of you and clap together. Enraged, the clap sends out a shockwave.
+  - **Baton:** the baton flicks out fans of glowing music notes.
+  - **Grasp:** a hand rises high above you and dives down to grab. Enraged, both hands do it, one after the other.
+- He joins the boss pool, so he can guard any realm's boss rooms.
+
 ## Fixed in v30: SMOOTH FRAME RATE (same look)
 - **Why it dropped frames on strong PCs:** every frame the game sent the browser about 22,000 separate drawing commands, three quarters of them for the demons (about 600 per demon). Chapter 2 on Hard has many demons, and when Sol explores on his own the screen splits and everything is drawn twice. The browser handles those commands one at a time, so the graphics card was mostly waiting. A fast PC that runs big 3D games still slowed down, because the bottleneck was the number of commands, not the graphics card.
 - **Demons now take about half the work.** Each demon is drawn into its own picture, which is redrawn every other frame (taking turns between demons) and placed at the demon's exact position every frame, so movement stays smooth. A hit flash, a new move or a size change redraws it at once. Claws, spikes, ribs, horn ridges, wing bones and teeth are drawn as one shape each instead of one shape per piece. A demon seen in both halves of a split screen is drawn once.

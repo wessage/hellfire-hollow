@@ -1,1 +1,1 @@
-Smoother frame rate with the same look: demons take about half the drawing work, no more freeze when you go through a door (the next rooms are prepared ahead), split screen draws shared demons once, and laptops use their strong graphics chip. F3 now shows which graphics chip draws the game.
+New boss: the Hollow Maestro, a skeletal conductor whose two giant spectral hands drum, sweep, clap and grab across the arena while his baton flicks out music notes. Also includes the v30 speed fix: demons take about half the drawing work with the same look, and no more freeze at doors.
