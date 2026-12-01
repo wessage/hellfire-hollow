@@ -21,6 +21,29 @@ Both keep saves in `%APPDATA%\Hellfire Hollow\saves.json` (outside the .exe), so
 - Keyboard and USB / Bluetooth PlayStation, Xbox or Switch controllers work.
 - The files are not signed, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**.
 
+## Added in v37: 16 MISSIONS, DEMON CRYSTALS, A TERRAIN FOR EVERY ROOM, THE CLIMB TO SPACE, SMOOTHER FRAMES
+- **Missions.** Every realm is now a mission (16 in all). To finish one you:
+  - destroy its **demon crystal** (it pulses out shots and calls demons to guard it; breaking it weakens the underworld)
+  - clear the whole land, every room
+  - beat the realm lord
+
+  Then the next mission starts. The old side-mission list is gone. Your objectives show at the top left, and the crystal room is marked on the map.
+- **A different terrain in every room.** Mossy glades, drowned cisterns, molten basins, frozen steppes, bone yards, crystal caverns, rusted foundries, living flesh halls, black glass cliffs, moon craters and star bridges. Each room has its own name, floor and wall colours, floating particles, landmark and props.
+- **Walk straight into the next room.** Rooms slide into each other as you go through a door, with no black fade.
+- **The story after VSP saves you:**
+  - **The climb (missions 7-9).** You play as **VSP**, Vesper's human half. He can't use swords and his body is weak (half damage from the staff, less health), but every hit throws lightning into the enemy and the two nearest demons, and every 4th hit calls a bolt from the sky. Chests give him lightning staffs instead of swords.
+  - **Espar's peak.** At the top, **Espar** (the demon half) sits on his throne about to eat the black orb. Halfway through the fight he eats it and gets faster.
+  - **They become one.** When you beat him, VSP says Espar doesn't get to use Vesper's name and stabs him in the heart with his staff. The two halves become **Vesper**. Ryn and Sol attack him and get thrown back, and he slowly walks into his portal. They chase him, but it closes.
+  - **Higher (missions 10-12).** You're Ryn again, climbing after him. Breaking the **last crystal** makes the whole underworld start to collapse.
+  - **The Collapse (mission 13).** Escape upward before the timer runs out, with rocks falling everywhere.
+  - **Space (missions 14-16).** The underworld has grown so tall it's in space, with Earth below. Climb to the throne of the world and stop Vesper (black hair; white hair and wings in Demon Surge).
+- **Smoother frames:**
+  - **One screen when nobody is holding Sol's controller.** He comes with you through every door. Before, the game drew two whole screens whenever he wandered into another room, and the screen kept splitting and joining.
+  - **Steady frame rate.** The game finds the highest frame rate your screen and device can hold without stutter (for example 144, 72 or 60 on a 144 Hz tablet). If it has to, it lowers sharpness a little before dropping under 60. Effects stay at full.
+  - **No freezes when entering rooms.** The next rooms' walls and floors are painted ahead of time, instead of all at once the moment you walk in.
+  - **Lighter work when the screen is busy.** In crowded fights each demon's picture is redrawn a bit less often (they still move every frame), and hearts and repeated text are stamped from ready-made pictures.
+  - **FPS COUNTER setting.** Shows the frame rate, the target and the sharpness.
+
 ## Added in v36: VESPER'S THRONE, VSP, THE FALSE HOME, MISSIONS, PLACES, SAFER EFFECTS, OVER 60 FPS
 - **Vesper's throne room.** The last room of Chapter 2 is now a throne room: a tall gothic throne with a burning eye, horns, spires, skull armrests, braziers, a red carpet and banners. Vesper's Demon sits on it and never moves.
   - **The barrier** blocks every hit. Break it (bar under the boss bar) and you have about 6 seconds to hurt him before it grows back.
