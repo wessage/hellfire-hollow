@@ -21,6 +21,38 @@ Both keep saves in `%APPDATA%\Hellfire Hollow\saves.json` (outside the .exe), so
 - Keyboard and USB / Bluetooth PlayStation, Xbox or Switch controllers work.
 - The files are not signed, so Windows may show "Windows protected your PC". Click **More info**, then **Run anyway**.
 
+## Added in v36: VESPER'S THRONE, VSP, THE FALSE HOME, MISSIONS, PLACES, SAFER EFFECTS, OVER 60 FPS
+- **Vesper's throne room.** The last room of Chapter 2 is now a throne room: a tall gothic throne with a burning eye, horns, spires, skull armrests, braziers, a red carpet and banners. Vesper's Demon sits on it and never moves.
+  - **The barrier** blocks every hit. Break it (bar under the boss bar) and you have about 6 seconds to hurt him before it grows back.
+  - **He beats you.** Partway through the fight he casts ABYSSAL VERDICT and Ryn and Sol fall.
+- **VSP saves you.** Vesper's human half is called **VSP** (blue hair). He holds back the demon's sword, but he isn't there for Ryn and Sol: he only wants his other half back. You play as VSP from here, with his sword Duskfang.
+- **The False Home.** The demon runs to a fake copy of the brothers' house in the underworld: the same fireplace and pictures, but the wallpaper is cracked and glowing, one face in the family portrait is clawed out, the fire burns violet and the windows look out on the Abyss. Follow him through his portal.
+  - **The orb:** a black orb rises from the fireplace. It burns his barrier away and gives him more power, and he **stands up** to fight: faster, with every attack he has.
+- **They become one.** Beat him and VSP stabs him with Duskfang. The two halves merge into **Vesper, whole**: black hair, horns and red eyes. When he goes into Demon Surge his hair turns white and his wings come out. Ryn and Sol are too weak to fight him, so he leaves through his portal for the world above.
+- **The world above.** Follow him through the portal to a broken bell tower above the clouds and a sleeping city, and beat Vesper before he destroys the world. Chapter 2 ends "to be continued".
+- **VSP is the 3rd playable character.** After the rescue, choose him in SETTINGS > CHARACTER. The human half you meet in Chapter 1 is called VSP now too.
+- **Missions.** Every realm gives you 3 jobs at a time (top left), and new ones appear as you finish them:
+  - hunt a WANTED demon in a named place
+  - find a lost soul
+  - purge rooms, open chests, open a Tune Gate, beat a guardian
+  - defeat demons with guns or in Demon Surge, land a big combo, clear a room without getting hit
+  - Rewards are orbs and health; the hunt and the lost soul also leave a treasure chest. Mission rooms are marked on the map.
+- **Places, not a maze.** Every room is now a named place with its own landmark on the back wall: chapels with stained glass, dead gardens, crypts, burning libraries, lantern markets, moon shrines, forges and banner halls. The name shows when you walk in.
+- **Look around the room.** Right stick (when the ocarina is put away), or the , and . keys, pans the camera across the room.
+- **Over 60 FPS.** On 90/120/144 Hz screens the game now draws as many frames as the screen shows. If the device can't keep up, it holds a steady 60 by itself. Effects are never turned down for speed any more.
+- **No strobing, even on FULL effects:**
+  - Screen flashes are capped, and a flash right after another is much softer.
+  - The flash that turned the whole screen negative is gone (a dark pulse instead).
+  - The hero glows softly while invincible instead of blinking 10 times a second.
+  - The title lightning is one slow glow.
+- **Easier to see the fight:**
+  - a coloured ring on the floor under each hero
+  - chatter shows as short subtitles at the top instead of big bubbles over the action
+  - skill names are small labels instead of giant words in the middle
+  - new BRIGHTNESS setting (NORMAL / BRIGHT / BRIGHTEST), BRIGHT by default
+- **Sol uses Demon Surge** against bosses, crowds, or when he's hurt.
+- **Note:** the world is still made of connected rooms. A fully open world without rooms would mean rebuilding the game. This version turns the rooms into named places and gives you missions that send you to them.
+
 ## Added in v35: WALK THROUGH THE TUNE GATE, BURNING DEMON EYES
 - **The open Tune Gate is the way in.** When you play the right song, the door sinks and a swirl of light fills the doorway: walk into it to enter the secret room. You no longer have to run down to a portal on the floor. When you leave the secret room, you step back out of the same door, on top of its platform.
 - **Burning demon eyes:** every demon's eyes now glow into its face, with a bright iris, a slit pupil and a glint, flickering like fire.
