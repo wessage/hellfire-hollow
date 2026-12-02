@@ -12,7 +12,7 @@ const CFLAGS = ['--target=powerpc-unknown-eabi', '-mcpu=750', '-O2', '-ffreestan
 export function buildPPC(name, sources, outDir, extra = {}) {
   fs.mkdirSync(outDir, { recursive: true });
   const objs = [];
-  const all = [path.join(SDK, 'crt0.S'), path.join(SDK, 'libc.c'), ...(extra.sdk ?? []).map(f => path.join(SDK, f)), ...sources];
+  const all = [path.join(SDK, 'crt0.S'), ...['libc.c', 'exc_asm.S', 'exc.c', 'video.c', 'pad.c', ...(extra.sdk ?? [])].map(f => path.join(SDK, f)), ...sources];
   for (const src of all) {
     const obj = path.join(outDir, `${name}__${path.basename(src).replace(/\W/g, '_')}.o`);
     const flags = [...CFLAGS, ...(extra.cflags ?? [])];

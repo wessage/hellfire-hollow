@@ -29,7 +29,7 @@ typedef unsigned long size_t;
 #define GX_FIFO_U8  REG8(0xCC008000)
 #define GX_FIFO_U16 REG16(0xCC008000)
 #define GX_FIFO_U32 REG32(0xCC008000)
-#define GX_FIFO_F32 (*(volatile f32 *)0xCC008000)
+// (no GX_FIFO_F32: see gx_wf in gx.h)
 
 void *memcpy(void *d, const void *s, size_t n);
 void *memset(void *d, int c, size_t n);

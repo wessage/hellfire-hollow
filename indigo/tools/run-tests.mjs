@@ -47,7 +47,10 @@ for (const f of selfTests) {
   const t = f.replace(/\.(c|S)$/, '');
   if (only.length && !only.includes(t)) continue;
   const { dol } = buildPPC(t, [path.join(ROOT, 'tests/hw', f)], OUT);
-  const r = runProgram(new Uint8Array(fs.readFileSync(dol)), { maxCycles: 3_000_000_000 });
+  const setup = (sys) => {
+    if (t === 'hardware') { const p = sys.si.pads[0]; p.buttons = 0x1100; p.stickX = 178; p.stickY = 108; p.triggerR = 77; }
+  };
+  const r = runProgram(new Uint8Array(fs.readFileSync(dol)), { maxCycles: 3_000_000_000, setup });
   const fails = r.lines.filter(l => l.startsWith('FAIL'));
   const ok = r.exitCode === 0 && fails.length === 0;
   report(t, ok, `${(r.cycles / 1e6).toFixed(1)}M cycles in ${r.ms} ms`);

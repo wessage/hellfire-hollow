@@ -11,6 +11,10 @@ export interface ExiDevice {
   /** device wants to raise EXI interrupt */
   interrupt?(): boolean;
   clearInterrupt?(): void;
+  /** optional block transfers (memory cards) */
+  dmaRead?(len: number): Uint8Array;
+  dmaWrite?(data: Uint8Array): void;
+  attach?(sys: System): void;
 }
 
 class NullDevice implements ExiDevice {
@@ -203,9 +207,12 @@ class ExiChannel {
         const mem = this.exi.sys.mem;
         const a = this.dmaAddr & 0x01FFFFFF, n = this.dmaLen;
         if (rw === 0) {
-          const tmp = new Uint8Array(n);
-          for (let i = 0; i < n; i++) tmp[i] = dev.transfer(0, false);
+          let tmp: Uint8Array;
+          if (dev.dmaRead) tmp = dev.dmaRead(n);
+          else { tmp = new Uint8Array(n); for (let i = 0; i < n; i++) tmp[i] = dev.transfer(0, false); }
           if (a + n <= MEM1_SIZE) mem.dmaWrite(a, tmp);
+        } else if (dev.dmaWrite) {
+          dev.dmaWrite(mem.u8.slice(a, Math.min(a + n, MEM1_SIZE)));
         } else {
           for (let i = 0; i < n && a + i < MEM1_SIZE; i++) dev.transfer(mem.u8[a + i], true);
         }
@@ -241,6 +248,7 @@ export class ExternalInterface {
 
   /** Insert or remove a memory card (slot 0 = A, 1 = B). */
   setCard(slot: number, dev: ExiDevice | null): void {
+    if (dev && dev.attach) dev.attach(this.sys);
     this.ch[slot].devices[0] = dev ?? new NullDevice();
     // signal the insertion/removal (EXT interrupt)
     this.ch[slot].status |= 0x800;

@@ -36,6 +36,7 @@ export class GraphicsPipe implements PeHooks {
   constructor(private sys: System, backend: GxBackend) {
     this.cmd = new GxCommands(this.state, sys.mem, this, backend);
     this.cmd.log = (m) => sys.log(m);
+    if (backend.attach) backend.attach(this.state, sys.mem);
   }
 
   reset(): void {
@@ -50,7 +51,7 @@ export class GraphicsPipe implements PeHooks {
     this.updatePe();
   }
 
-  setBackend(b: GxBackend): void { this.cmd.backend = b; }
+  setBackend(b: GxBackend): void { this.cmd.backend = b; if (b.attach) b.attach(this.state, this.sys.mem); }
 
   // ------------------------------------------------------------- gather pipe
 

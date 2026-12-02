@@ -14,6 +14,10 @@ export interface GxBackend {
   /** EFB direct access (CPU peeks/pokes at 0x08000000). */
   efbRead(x: number, y: number, z: boolean): number;
   efbWrite(x: number, y: number, z: boolean, v: number): void;
+  /** Give the backend access to GX state and memory. */
+  attach?(state: GxState, mem: Memory): void;
+  /** Observe BP writes that need history (TEV registers vs. konst colors share addresses). */
+  noteBp?(reg: number, value: number): void;
 }
 
 export interface PeHooks {
@@ -190,6 +194,7 @@ export class GxCommands {
     const nv = ((st.bp[reg] & ~st.bpMask) | (data & st.bpMask)) & 0xFFFFFF;
     st.bp[reg] = nv;
     st.bpMask = 0xFFFFFF;
+    if (reg >= 0xE0 && reg <= 0xE7 && this.backend.noteBp) this.backend.noteBp(reg, nv);
     switch (reg) {
       case 0x45: if ((nv & 0xFF) === 2) this.pe.setFinish(); break;
       case 0x47: this.pe.setToken(nv & 0xFFFF, false); break;
