@@ -45,6 +45,8 @@ export class GameScreen {
   private ensureSession(): Session {
     if (this.session) return this.session;
     const backend = createRenderer(this.app.display.gl, (m) => this.session?.log(m));
+    this.app.display.virtualSource = (addr, w, h) => backend.virtualXfb(addr, w, h);
+    this.app.display.onTouch = () => backend.contextTouched();
     const s = new Session(this.app.display, this.app.audio, this.app.input, backend);
     s.limitSpeed = this.app.settings.limitSpeed;
     s.onStats = (st) => {

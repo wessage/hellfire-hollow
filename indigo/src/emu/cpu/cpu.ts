@@ -67,6 +67,20 @@ export class Cpu {
 
   private idleCache = new Map<number, boolean>();
   illegalCount = 0;
+  /** helpers used by recompiled code */
+  readonly mulhw = mulhw;
+  readonly mulhwu = mulhwu;
+
+  /** Interpret one basic block (until a branch or 64 instructions). */
+  interpretBlock(): void {
+    const s = this.s;
+    for (let n = 0; n < 64 && s.down > 0; n++) {
+      const pc = s.pc;
+      this.step();
+      s.down--;
+      if (s.pc !== ((pc + 4) | 0) || this.halted) break;
+    }
+  }
 
   constructor(public mem: Memory, public sched: Scheduler, public host: CpuHost) {
     mem.cpu = this.s;

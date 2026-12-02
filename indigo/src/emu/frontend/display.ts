@@ -90,6 +90,13 @@ export class Display {
   private texW = [0, 0];
   private texH = [0, 0];
   hasFrame = false;
+  /** GPU-side frame buffers (virtual XFB) offered by the graphics renderer */
+  virtualSource: ((addr: number, width: number, lines: number) => WebGLTexture | null) | null = null;
+  /** told whenever this class changes GL state on the shared context */
+  onTouch: (() => void) | null = null;
+  private srcTex: WebGLTexture | null = null;
+  private srcW = 640;
+  private srcH = 480;
   opts: DisplayOptions = { smooth: true, scanlines: 0, aspect: 'auto' };
   /** last frame size, for screenshots / overlays */
   width = 640;
@@ -157,6 +164,12 @@ export class Display {
     const texW = info.width >> 1;
     const interlaced = info.interlaced;
     const outH = interlaced ? info.lines * 2 : info.lines;
+    if (this.virtualSource) {
+      const v = this.virtualSource(info.top, info.width, outH);
+      if (v) { this.srcTex = v; this.srcW = info.width; this.srcH = outH; this.width = info.width; this.height = outH; this.hasFrame = true; return; }
+    }
+    this.srcTex = null;
+    if (this.onTouch) this.onTouch();
     if (this.outW !== info.width || this.outH !== outH) this.allocOut(info.width, outH);
     this.width = info.width; this.height = outH;
     this.upload(0, ram, info.top, texW, info.lines, info.stride);
@@ -185,6 +198,7 @@ export class Display {
   /** Draw the last converted frame to the canvas. */
   draw(): void {
     const gl = this.gl;
+    if (this.onTouch) this.onTouch();
     const cw = this.canvas.width, ch = this.canvas.height;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, cw, ch);
@@ -199,13 +213,14 @@ export class Display {
     const rect = [-w / cw, -h / ch, (2 * w) / cw, (2 * h) / ch];
     gl.useProgram(this.progBlit);
     gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, this.outTex);
+    gl.bindTexture(gl.TEXTURE_2D, this.srcTex ?? this.outTex);
+    gl.bindSampler(0, null);
     const filt = this.opts.smooth ? gl.LINEAR : gl.NEAREST;
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filt);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filt);
     gl.uniform1i(gl.getUniformLocation(this.progBlit, 'src'), 0);
     gl.uniform1f(gl.getUniformLocation(this.progBlit, 'scanlines'), this.opts.scanlines);
-    gl.uniform2f(gl.getUniformLocation(this.progBlit, 'srcSize'), this.outW, this.outH);
+    gl.uniform2f(gl.getUniformLocation(this.progBlit, 'srcSize'), this.srcTex ? this.srcW : this.outW, this.srcTex ? this.srcH : this.outH);
     gl.uniform4f(gl.getUniformLocation(this.progBlit, 'rect'), rect[0], rect[1], rect[2], rect[3]);
     gl.bindVertexArray(this.vao);
     // the output texture is stored top row last, so flip vertically by drawing uv as-is (fbo y up)
@@ -213,7 +228,7 @@ export class Display {
     gl.bindVertexArray(null);
   }
 
-  clear(): void { this.hasFrame = false; this.draw(); }
+  clear(): void { this.hasFrame = false; this.srcTex = null; this.draw(); }
 
   resize(): void {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -225,10 +240,18 @@ export class Display {
   /** Snapshot of the current frame as a PNG data URL (for save state thumbnails). */
   snapshot(maxW = 320): string {
     const gl = this.gl;
-    const w = this.outW, h = this.outH;
+    const w = this.srcTex ? this.srcW : this.outW, h = this.srcTex ? this.srcH : this.outH;
     const px = new Uint8Array(w * h * 4);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.outFbo);
-    gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    if (this.srcTex) {
+      const fb = gl.createFramebuffer()!;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.srcTex, 0);
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      gl.deleteFramebuffer(fb);
+    } else {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.outFbo);
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     const scale = Math.min(1, maxW / w);
     const c = document.createElement('canvas');

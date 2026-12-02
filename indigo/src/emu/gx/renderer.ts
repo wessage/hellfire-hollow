@@ -10,7 +10,7 @@ const EFB_W = 640, EFB_H = 528;
 const MAX_VERTS = 65536 * 2;
 const MAX_IDX = MAX_VERTS * 3;
 
-interface Prog { prog: WebGLProgram; texLoc: (WebGLUniformLocation | null)[]; }
+interface Prog { prog: WebGLProgram; texLoc: (WebGLUniformLocation | null)[]; texMask: number; }
 interface TexEntry { tex: WebGLTexture; hash: number; checked: number; w: number; h: number; }
 
 const ATTRS = ['aPos', 'aNrm', 'aBin', 'aTan', 'aCol0', 'aCol1', 'aTex01', 'aTex23', 'aTex45', 'aTex67', 'aMtx0', 'aMtx1', 'aMtx2'];
@@ -24,6 +24,8 @@ uniform ivec4 src;     // x, y, w, h
 uniform float yScale;  // source rows per output row
 uniform vec3 filt;     // weights of previous, current and next row
 uniform float gamma;
+uniform int rgbOut;     // 1: write RGB (virtual XFB), 0: write packed YUYV
+uniform int outH;
 out vec4 o;
 vec3 px(int x, float fy) {
   int y = int(fy);
@@ -35,6 +37,11 @@ vec3 px(int x, float fy) {
 }
 void main() {
   ivec2 p = ivec2(gl_FragCoord.xy);
+  if (rgbOut == 1) {
+    int line = outH - 1 - p.y;
+    o = vec4(px(src.x + p.x, float(src.y) + floor(float(line) * yScale)), 1.0);
+    return;
+  }
   float fy = float(src.y) + floor(float(p.y) * yScale);
   vec3 c0 = px(src.x + p.x * 2, fy), c1 = px(src.x + p.x * 2 + 1, fy);
   float y0 = dot(c0, vec3(0.257, 0.504, 0.098)) + 0.0627;
@@ -115,6 +122,10 @@ export class GxRenderer implements GxBackend {
   private copyTex: WebGLTexture;
   private copyW = 0; private copyH = 0;
   private failed = new Set<string>();
+  /** EFB copies to the XFB kept on the GPU, by destination address */
+  private vxfb = new Map<number, { tex: WebGLTexture; fbo: WebGLFramebuffer; w: number; h: number; hash: number; stride: number; used: number }>();
+  /** when true, XFB copies are read back into emulated RAM (slow, exact) */
+  accurateXfb = false;
   stats = { draws: 0, tris: 0, flushes: 0, copies: 0, textures: 0 };
 
   constructor(private gl: WebGL2RenderingContext, private log: (m: string) => void) {
@@ -178,6 +189,9 @@ export class GxRenderer implements GxBackend {
     this.copyTex = gl.createTexture()!;
     gl.bindTexture(gl.TEXTURE_2D, null);
   }
+
+  /** Called by the display after it used the shared GL context. */
+  contextTouched(): void { this.forgetBindings(); }
 
   attach(st: GxState, mem: Memory): void {
     this.st = st;
@@ -285,15 +299,27 @@ export class GxRenderer implements GxBackend {
     const pi = gl.getUniformBlockIndex(prog, 'PS');
     if (pi !== gl.INVALID_INDEX) gl.uniformBlockBinding(prog, pi, 1);
     const texLoc = Array.from({ length: 8 }, (_, i) => gl.getUniformLocation(prog, 'tex' + i));
-    p = { prog, texLoc };
+    let texMask = 0;
+    gl.useProgram(prog);
+    texLoc.forEach((l, i) => { if (l) { texMask |= 1 << i; gl.uniform1i(l, i); } });
+    p = { prog, texLoc, texMask };
     this.progs.set(key, p);
     return p;
   }
 
   // ------------------------------------------------------------------ fixed-function state
 
+  private glCache = new Map<string, string>();
+  private same(key: string, val: string): boolean {
+    if (this.glCache.get(key) === val) return true;
+    this.glCache.set(key, val);
+    return false;
+  }
+
   private applyState(): void {
     const gl = this.gl, st = this.st, bp = st.bp, xf = st.xfRegF32;
+    const sig = `${bp[0x59]}|${xf[0x1A]}|${xf[0x1B]}|${xf[0x1C]}|${xf[0x1D]}|${xf[0x1E]}|${xf[0x1F]}|${bp[0x20]}|${bp[0x21]}|${bp[0x00] & 0xC000}|${bp[0x40]}|${bp[0x41]}|${bp[0x43] & 7}`;
+    if (this.same('state', sig)) return;
     // viewport (offsets include the hardware's 342 bias, cancelled by the scissor offset)
     const so = bp[0x59];
     const sox = (so & 0x3FF) * 2, soy = ((so >>> 10) & 0x3FF) * 2;
@@ -438,26 +464,35 @@ export class GxRenderer implements GxBackend {
 
   // ------------------------------------------------------------------ textures
 
+  private boundTex: (WebGLTexture | null)[] = [null, null, null, null, null, null, null, null];
+  private boundSampler: (WebGLSampler | null)[] = [null, null, null, null, null, null, null, null];
+
   private bindTextures(p: Prog): void {
     const gl = this.gl, bp = this.st.bp;
     for (let t = 0; t < 8; t++) {
-      gl.activeTexture(gl.TEXTURE0 + t);
-      if (p.texLoc[t]) gl.uniform1i(p.texLoc[t], t);
+      if (!(p.texMask & (1 << t))) continue;
       const hi = t >= 4 ? 0x20 : 0;
       const tn = t & 3;
       const mode0 = bp[0x80 + hi + tn], mode1 = bp[0x84 + hi + tn], img0 = bp[0x88 + hi + tn], img1 = bp[0x8C + hi + tn], img3 = bp[0x94 + hi + tn], tlut = bp[0x98 + hi + tn];
       const w = (img0 & 0x3FF) + 1, h = ((img0 >>> 10) & 0x3FF) + 1, fmt = (img0 >>> 20) & 15;
       const preloaded = (img1 >>> 21) & 1;
       const addr = preloaded ? -1 : (img3 << 5) & 0x01FFFFFF;
-      if (!p.texLoc[t] || (!addr && !preloaded)) { gl.bindTexture(gl.TEXTURE_2D, this.dummyTex); gl.bindSampler(t, null); continue; }
-      const minf = (mode0 >>> 5) & 7;
-      const useMips = (minf === 1 || minf === 2 || minf === 5 || minf === 6) && ((mode1 >>> 8) & 0xFF) > 0;
-      const tex = this.texture(addr, preloaded ? (img1 & 0x7FFF) << 5 : 0, w, h, fmt, tlut, useMips ? Math.min(((mode1 >>> 8) & 0xFF) >> 4, 10) : 0);
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.bindSampler(t, this.sampler(mode0, mode1, useMips));
+      let tex: WebGLTexture, smp: WebGLSampler | null = null;
+      if (!addr && !preloaded) tex = this.dummyTex;
+      else {
+        const minf = (mode0 >>> 5) & 7;
+        const useMips = (minf === 1 || minf === 2 || minf === 5 || minf === 6) && ((mode1 >>> 8) & 0xFF) > 0;
+        tex = this.texture(addr, preloaded ? (img1 & 0x7FFF) << 5 : 0, w, h, fmt, tlut, useMips ? Math.min(((mode1 >>> 8) & 0xFF) >> 4, 10) : 0);
+        smp = this.sampler(mode0, mode1, useMips);
+      }
+      if (this.boundTex[t] !== tex) { gl.activeTexture(gl.TEXTURE0 + t); gl.bindTexture(gl.TEXTURE_2D, tex); this.boundTex[t] = tex; }
+      if (this.boundSampler[t] !== smp) { gl.bindSampler(t, smp); this.boundSampler[t] = smp; }
     }
     gl.activeTexture(gl.TEXTURE0);
   }
+
+  /** Other code bound textures on the shared context: forget our cache. */
+  private forgetBindings(): void { this.boundTex.fill(null); this.boundSampler.fill(null); this.glCache.clear(); }
 
   private sampler(mode0: number, mode1: number, mips: boolean): WebGLSampler {
     const key = `${mode0 & 0x1FF}:${mode1 & 0xFFFF}:${mips}`;
@@ -502,7 +537,9 @@ export class GxRenderer implements GxBackend {
       if (this.texCache.size > 600) this.evict();
     }
     e.hash = hash; e.checked = this.frame;
+    gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, e.tex);
+    this.boundTex[0] = e.tex;
     let p = off;
     for (let l = 0, lw = w, lh = h; l <= levels; l++, lw = Math.max(1, lw >> 1), lh = Math.max(1, lh >> 1)) {
       const rgba = decodeTexture(src, p, lw, lh, fmt, this.st.tmem, tlutOff, tlutFmt);
@@ -554,8 +591,32 @@ export class GxRenderer implements GxBackend {
 
   private resetCopyState(): void {
     const gl = this.gl;
+    this.forgetBindings();
     gl.disable(gl.SCISSOR_TEST); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
     gl.colorMask(true, true, true, true); gl.depthMask(true);
+  }
+
+  /** Sampled hash of an XFB region in RAM, to notice CPU drawing over a GPU copy. */
+  private xfbHash(dest: number, stride: number, lines: number, w: number): number {
+    const ram = this.mem.u8;
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < 384; i++) {
+      const y = (i * 7919) % lines, x = ((i * 104729) % w) & ~3;
+      const a = dest + y * stride + x * 2;
+      if (a + 4 > ram.length) continue;
+      h = Math.imul(h ^ ((ram[a] << 24) | (ram[a + 1] << 16) | (ram[a + 2] << 8) | ram[a + 3]), 16777619);
+    }
+    return h >>> 0;
+  }
+
+  /** The GPU copy for an XFB address, if it is still current. */
+  virtualXfb(addr: number, width: number, lines: number): WebGLTexture | null {
+    if (this.accurateXfb) return null;
+    const e = this.vxfb.get(addr & 0x01FFFFFF);
+    if (!e) return null;
+    if (e.hash !== this.xfbHash(addr & 0x01FFFFFF, e.stride, Math.min(lines, e.h), Math.min(width, e.w))) { this.vxfb.delete(addr & 0x01FFFFFF); return null; }
+    e.used = this.frame;
+    return e.tex;
   }
 
   private copyToXfb(sx: number, sy: number, sw: number, sh: number, dest: number, stride: number, v: number): void {
@@ -565,6 +626,7 @@ export class GxRenderer implements GxBackend {
     const lines = scaled ? Math.floor((sh - 1) * 256 / yscaleReg) + 1 : sh;
     const outW = sw >> 1;
     if (outW <= 0 || lines <= 0) return;
+    if (!this.accurateXfb) { this.copyToVirtualXfb(sx, sy, sw, sh, dest, stride || sw * 2, v, lines, scaled ? yscaleReg / 256 : 1); return; }
     this.ensureCopyTarget(outW, lines);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.copyFbo);
     this.resetCopyState();
@@ -583,6 +645,7 @@ export class GxRenderer implements GxBackend {
     gl.uniform3f(gl.getUniformLocation(this.xfbProg, 'filt'), wPrev, wCur, wNext);
     const g = (v >>> 7) & 3;
     gl.uniform1f(gl.getUniformLocation(this.xfbProg, 'gamma'), g === 1 ? 1.7 : g === 2 ? 2.2 : 1.0);
+    gl.uniform1i(gl.getUniformLocation(this.xfbProg, 'rgbOut'), 0);
     gl.bindVertexArray(this.quadVao);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.bindVertexArray(null);
@@ -597,6 +660,52 @@ export class GxRenderer implements GxBackend {
       if (d + rowBytes > ram.length) break;
       ram.set(px.subarray(y * rowBytes, (y + 1) * rowBytes), d);
     }
+  }
+
+  private copyToVirtualXfb(sx: number, sy: number, sw: number, sh: number, dest: number, stride: number, v: number, lines: number, yScale: number): void {
+    const gl = this.gl, bp = this.st.bp;
+    let e = this.vxfb.get(dest);
+    if (!e || e.w !== sw || e.h !== lines) {
+      if (e) { gl.deleteTexture(e.tex); gl.deleteFramebuffer(e.fbo); }
+      const tex = gl.createTexture()!;
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, sw, lines);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      const fbo = gl.createFramebuffer()!;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+      e = { tex, fbo, w: sw, h: lines, hash: 0, stride, used: this.frame };
+      this.vxfb.set(dest, e);
+      // forget stale copies (games normally use two or three buffers)
+      if (this.vxfb.size > 8) for (const [k, o] of this.vxfb) if (this.frame - o.used > 120 && k !== dest) { gl.deleteTexture(o.tex); gl.deleteFramebuffer(o.fbo); this.vxfb.delete(k); }
+    }
+    e.stride = stride;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, e.fbo);
+    this.resetCopyState();
+    gl.viewport(0, 0, sw, lines);
+    gl.useProgram(this.xfbProg);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.efbTex);
+    gl.bindSampler(0, null);
+    gl.uniform1i(gl.getUniformLocation(this.xfbProg, 'efb'), 0);
+    gl.uniform4i(gl.getUniformLocation(this.xfbProg, 'src'), sx, sy, sw, sh);
+    gl.uniform1f(gl.getUniformLocation(this.xfbProg, 'yScale'), yScale);
+    const c0 = bp[0x53], c1 = bp[0x54];
+    const k = [c0 & 63, (c0 >>> 6) & 63, (c0 >>> 12) & 63, (c0 >>> 18) & 63, c1 & 63, (c1 >>> 6) & 63, (c1 >>> 12) & 63];
+    let wPrev = (k[0] + k[1]) / 64, wCur = (k[2] + k[3] + k[4]) / 64, wNext = (k[5] + k[6]) / 64;
+    if (wPrev + wCur + wNext === 0) { wPrev = 0; wCur = 1; wNext = 0; }
+    gl.uniform3f(gl.getUniformLocation(this.xfbProg, 'filt'), wPrev, wCur, wNext);
+    const g = (v >>> 7) & 3;
+    gl.uniform1f(gl.getUniformLocation(this.xfbProg, 'gamma'), g === 1 ? 1.7 : g === 2 ? 2.2 : 1.0);
+    gl.uniform1i(gl.getUniformLocation(this.xfbProg, 'rgbOut'), 1);
+    gl.uniform1i(gl.getUniformLocation(this.xfbProg, 'outH'), lines);
+    gl.bindVertexArray(this.quadVao);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindVertexArray(null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    e.hash = this.xfbHash(dest, stride, lines, sw);
+    e.used = this.frame;
   }
 
   private readEfb(x: number, y: number, w: number, h: number, depth: boolean): Uint8Array {
@@ -649,6 +758,7 @@ export class GxRenderer implements GxBackend {
 
   private clearEfb(x: number, y: number, w: number, h: number): void {
     const gl = this.gl, bp = this.st.bp;
+    this.forgetBindings();
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.efbFbo);
     gl.enable(gl.SCISSOR_TEST);
     gl.scissor(x, y, w, h);
@@ -680,6 +790,7 @@ export class GxRenderer implements GxBackend {
     if (z || x >= EFB_W || y >= EFB_H) return;
     const gl = this.gl;
     this.flush();
+    this.forgetBindings();
     gl.bindTexture(gl.TEXTURE_2D, this.efbTex);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([(v >>> 16) & 255, (v >>> 8) & 255, v & 255, v >>> 24]));
   }

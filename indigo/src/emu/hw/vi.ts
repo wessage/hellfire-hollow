@@ -1,4 +1,6 @@
 // Video Interface: TV timing, retrace interrupts and the external frame buffer (XFB) scanout.
+// The beam position is derived from time; events are only scheduled at half-lines where
+// something happens (a field starts or a display interrupt matches).
 import type { System } from '../system';
 import type { SchedEvent } from '../scheduler';
 import { CPU_HZ, INT } from '../constants';
@@ -21,14 +23,16 @@ export interface FrameInfo {
 
 export class VideoInterface {
   readonly regs = new Uint16Array(0x80);
+  /** half-line where the current frame started counting (time base) */
+  private frameStart = 0;
+  /** half-line number (0..total-1) reached by the last processed event */
   halfLine = 0;
-  private lastLineStart = 0;
   private ev: SchedEvent;
   frames = 0;
   pal = false;
 
   constructor(private sys: System) {
-    this.ev = sys.sched.event('vi', () => this.tick());
+    this.ev = sys.sched.event('vi', () => this.onEvent());
   }
 
   reset(pal: boolean): void {
@@ -40,18 +44,15 @@ export class VideoInterface {
     R[0x02 >> 1] = 1 | ((pal ? 1 : 0) << 8);            // ENB, FMT
     this.set32(0x04, ((71 << 24) | (105 << 16) | (pal ? 432 : 429)) >>> 0); // HTR0: HCS HCE HLW
     this.set32(0x08, ((373 << 17) | (162 << 7) | 64) >>> 0); // HTR1
-    if (pal) {
-      this.set32(0x0C, (6 << 16) | 604); this.set32(0x10, (5 << 16) | 605);
-    } else {
-      this.set32(0x0C, (5 << 16) | 502); this.set32(0x10, (4 << 16) | 503);
-    }
+    if (pal) { this.set32(0x0C, (6 << 16) | 604); this.set32(0x10, (5 << 16) | 605); }
+    else { this.set32(0x0C, (5 << 16) | 502); this.set32(0x10, (4 << 16) | 503); }
     this.set32(0x30, ((1 << 28) | ((pal ? 313 : 263) << 16) | 430) >>> 0); // DI0
     this.set32(0x34, ((1 << 28) | (1 << 16) | 1) >>> 0);   // DI1
     R[0x48 >> 1] = (40 << 8) | 40;                     // HSW: WPL/STD
     this.halfLine = 0;
-    this.lastLineStart = this.sys.sched.now;
-    this.sys.sched.schedule(this.ev, this.ticksPerHalfLine());
+    this.frameStart = this.sys.sched.now;
     this.updateInterrupts();
+    this.scheduleAfter(this.totalHalfLines() - 1);
   }
 
   private get32(off: number): number { return ((this.regs[off >> 1] << 16) | this.regs[(off >> 1) + 1]) >>> 0; }
@@ -72,35 +73,66 @@ export class VideoInterface {
     return 3 * equ + prb + 2 * acv + psb;
   }
 
-  /** Half lines in the odd field (first field of a frame). */
   oddHalfLines(): number { const n = this.fieldHalfLines(0x0C); return n > 100 ? n : (this.pal ? 625 : 525); }
   evenHalfLines(): number { const n = this.fieldHalfLines(0x10); return n > 100 ? n : (this.pal ? 625 : 525); }
+  totalHalfLines(): number { return this.oddHalfLines() + this.evenHalfLines(); }
 
-  private tick(): void {
-    const odd = this.oddHalfLines(), even = this.evenHalfLines();
-    if (this.halfLine === 0 || this.halfLine === odd) {
+  /** Half-line the beam is on right now (0..total-1). */
+  private currentHalfLine(): number {
+    const tph = this.ticksPerHalfLine();
+    const n = Math.floor((this.sys.sched.now - this.frameStart) / tph);
+    const total = this.totalHalfLines();
+    return ((n % total) + total) % total;
+  }
+
+  /** The half-line (0..total-1) at which display interrupt i fires, or -1. */
+  private diHalfLine(i: number): number {
+    const hi = this.regs[(0x30 >> 1) + i * 2], lo = this.regs[(0x30 >> 1) + i * 2 + 1];
+    const vct = hi & 0x7FF, hct = lo & 0x7FF;
+    if (!vct) return -1;
+    const target = hct > this.hlw ? 1 : 0;
+    const hl = (vct - 1) * 2 + target;
+    return hl < this.totalHalfLines() ? hl : -1;
+  }
+
+  private onEvent(): void {
+    const odd = this.oddHalfLines();
+    const hl = this.currentHalfLine();
+    this.halfLine = hl;
+    if (hl === 0 || hl === odd) {
       this.present();
       this.sys.si.poll();
     }
-    this.halfLine++;
-    if (this.halfLine >= odd + even) this.halfLine = 0;
-    if (!(this.halfLine & 1)) this.lastLineStart = this.sys.sched.now;
-
-    const hlw = this.hlw;
-    const line = 1 + (this.halfLine >> 1);
     let changed = false;
     for (let i = 0; i < 4; i++) {
-      const hi = this.regs[(0x30 >> 1) + i * 2];
-      const lo = this.regs[(0x30 >> 1) + i * 2 + 1];
-      const vct = hi & 0x7FF, hct = lo & 0x7FF;
-      const target = hct > hlw ? 1 : 0;
-      if (vct === line && (this.halfLine & 1) === target && !(hi & 0x8000)) {
-        this.regs[(0x30 >> 1) + i * 2] = hi | 0x8000;
-        changed = true;
+      if (this.diHalfLine(i) === hl) {
+        const k = (0x30 >> 1) + i * 2;
+        if (!(this.regs[k] & 0x8000)) { this.regs[k] |= 0x8000; changed = true; }
       }
     }
     if (changed) this.updateInterrupts();
-    this.sys.sched.schedule(this.ev, this.ticksPerHalfLine());
+    // keep the time base from growing forever
+    const tph = this.ticksPerHalfLine(), total = this.totalHalfLines();
+    if (hl === 0 && this.sys.sched.now - this.frameStart > total * tph) {
+      this.frameStart += Math.floor((this.sys.sched.now - this.frameStart) / (total * tph)) * total * tph;
+    }
+    this.scheduleAfter(hl);
+  }
+
+  private scheduleAfter(hl: number): void {
+    const total = this.totalHalfLines(), odd = this.oddHalfLines();
+    const tph = this.ticksPerHalfLine();
+    const elapsed = Math.floor((this.sys.sched.now - this.frameStart) / tph);
+    let best = Infinity;
+    const consider = (t: number) => {
+      if (t < 0) return;
+      let d = t - hl;
+      if (d <= 0) d += total;
+      if (d < best) best = d;
+    };
+    consider(0); consider(odd);
+    for (let i = 0; i < 4; i++) consider(this.diHalfLine(i));
+    this.sys.sched.scheduleAt(this.ev, this.frameStart + (elapsed + best) * tph);
   }
 
   updateInterrupts(): void {
@@ -143,10 +175,11 @@ export class VideoInterface {
 
   r16(off: number): number {
     switch (off) {
-      case 0x2C: return 1 + (this.halfLine >> 1);
+      case 0x2C: return 1 + (this.currentHalfLine() >> 1);
       case 0x2E: {
-        const tphl = this.ticksPerHalfLine();
-        const v = 1 + Math.floor(this.hlw * (this.sys.sched.now - this.lastLineStart) / tphl);
+        const tph = this.ticksPerHalfLine();
+        const into = (this.sys.sched.now - this.frameStart) % (tph * 2);
+        const v = 1 + Math.floor(this.hlw * 2 * into / (tph * 2));
         return Math.max(1, Math.min(v, this.hlw * 2));
       }
       case 0x6E: return 0; // no component cable
@@ -157,19 +190,17 @@ export class VideoInterface {
   w16(off: number, v: number): void {
     off &= 0x7F;
     if (off === 0x2C || off === 0x2E) return;
-    const old = this.regs[off >> 1];
     this.regs[off >> 1] = v;
-    if (off >= 0x30 && off <= 0x3E && !(off & 2)) this.updateInterrupts();
-    if (off === 0x02 && (v & 2) && !(old & 2)) {
-      // VI reset bit
-      this.regs[1] &= ~2;
-    }
-    if (off === 0x06 || off === 0x6C) {
-      // timing changed: keep the beam where it is, adjust the next event
-      this.sys.sched.schedule(this.ev, this.ticksPerHalfLine());
-    }
+    if (off >= 0x30 && off <= 0x3E) { if (!(off & 2)) this.updateInterrupts(); this.reschedule(); }
+    else if (off === 0x02 && (v & 2)) this.regs[1] &= ~2; // reset bit
+    else if (off === 0x06 || off === 0x6C || off <= 0x12) this.reschedule();
   }
 
-  save(): any { return { regs: Array.from(this.regs), halfLine: this.halfLine, pal: this.pal }; }
-  load(o: any): void { this.regs.set(o.regs); this.halfLine = o.halfLine; this.pal = o.pal; this.sys.sched.schedule(this.ev, this.ticksPerHalfLine()); }
+  private reschedule(): void {
+    this.sys.sched.remove(this.ev);
+    this.scheduleAfter(this.currentHalfLine());
+  }
+
+  save(): any { return { regs: Array.from(this.regs), halfLine: this.halfLine, pal: this.pal, frameStart: this.frameStart }; }
+  load(o: any): void { this.regs.set(o.regs); this.halfLine = o.halfLine; this.pal = o.pal; this.frameStart = o.frameStart ?? this.sys.sched.now; this.reschedule(); }
 }

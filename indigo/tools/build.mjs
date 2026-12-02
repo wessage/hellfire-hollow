@@ -26,7 +26,7 @@ console.log(`demos: ${demos.map(d => `${d.name} (${(d.size / 1024).toFixed(0)} K
 
 // 2. bundle the app
 const res = await esbuild.build({
-  entryPoints: [r('src/main.ts')], bundle: true, minify: !process.env.DEV, sourcemap: false,
+  entryPoints: [r('src/main.ts')], bundle: true, minify: !process.env.DEV, keepNames: !!process.env.DEV, sourcemap: false,
   format: 'iife', target: 'es2020', write: false, legalComments: 'none', logLevel: 'warning',
 });
 const js = res.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');

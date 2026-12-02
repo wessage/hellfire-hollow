@@ -1,6 +1,7 @@
 // Headless runner used by the test suite (Node).
 import { System } from './emu/system';
 import { bootExecutable } from './emu/boot/loader';
+import { setupJit } from './emu/cpu/jit';
 
 export interface RunResult {
   lines: string[];
@@ -13,6 +14,7 @@ export interface RunResult {
   sys: System;
 }
 
+declare const process: any;
 export function runProgram(bytes: Uint8Array, opts: { maxCycles?: number; setup?: (sys: System) => void; untilLine?: RegExp } = {}): RunResult {
   const lines: string[] = [];
   const logs: string[] = [];
@@ -24,6 +26,7 @@ export function runProgram(bytes: Uint8Array, opts: { maxCycles?: number; setup?
     if (m) exitCode = +m[1];
   };
   bootExecutable(sys, bytes);
+  if (process.env.JIT) setupJit(sys, true);
   if (opts.setup) opts.setup(sys);
   const max = opts.maxCycles ?? 4_000_000_000;
   const t0 = Date.now();
@@ -39,3 +42,4 @@ export function runProgram(bytes: Uint8Array, opts: { maxCycles?: number; setup?
 
 export { System };
 export * as loader from './emu/boot/loader';
+export { setupJit };
