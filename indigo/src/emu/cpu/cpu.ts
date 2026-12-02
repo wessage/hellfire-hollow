@@ -203,6 +203,14 @@ export class Cpu {
     if (v >= 0) this.sched.schedule(this.decEvent, (v + 1) * TB_RATIO);
   }
 
+  saveTimers(): any {
+    return { tbRefCycles: this.tbRefCycles, tbRefLo: this.tbRefLo, tbRefHi: this.tbRefHi, decRefCycles: this.decRefCycles, decRefValue: this.decRefValue };
+  }
+  loadTimers(o: any): void {
+    this.tbRefCycles = o.tbRefCycles; this.tbRefLo = o.tbRefLo; this.tbRefHi = o.tbRefHi;
+    this.decRefCycles = o.decRefCycles; this.decRefValue = o.decRefValue;
+  }
+
   // ------------------------------------------------------------------ SPRs
 
   mfspr(n: number): number {

@@ -61,5 +61,32 @@ for (const f of selfTests) {
   }
 }
 
+// ---------------------------------------------------------------- disc boot (apploader, FST, DVD reads)
+if (!only.length || only.includes('disc')) {
+  const { makeDisc, makeBanner } = await import('./mkdisc.mjs');
+  const appObj = path.join(OUT, 'apploader.o'), appElf = path.join(OUT, 'apploader.elf'), appBin = path.join(OUT, 'apploader.bin');
+  execFileSync('clang', ['--target=powerpc-unknown-eabi', '-mcpu=750', '-O2', '-ffreestanding', '-fno-builtin', '-nostdlib', '-mhard-float', '-fno-pic', '-c', path.join(ROOT, 'tests/disc/apploader.c'), '-o', appObj]);
+  execFileSync('ld.lld', ['-T', path.join(ROOT, 'tests/disc/apploader.ld'), '-static', '-z', 'max-page-size=32', '-o', appElf, appObj]);
+  execFileSync('llvm-objcopy', ['-O', 'binary', appElf, appBin]);
+  const { dol } = buildPPC('disctest', [path.join(ROOT, 'tests/disc/disctest.c')], OUT);
+  const banner = makeBanner((x, y) => [40 + x * 2, 30 + y * 4, 200, 255], 'Indigo Test Disc', 'Indigo', 'A disc image built by the test suite.');
+  const img = makeDisc({ id: 'GIND', maker: '00', title: 'Indigo Test Disc', dol: new Uint8Array(fs.readFileSync(dol)), apploader: new Uint8Array(fs.readFileSync(appBin)), appEntry: 0x81200000,
+    files: [{ path: 'opening.bnr', data: banner }, { path: 'data/hello.txt', data: new TextEncoder().encode('Hello from the disc!') }] });
+  fs.writeFileSync(path.join(OUT, 'testdisc.iso'), img);
+  const h = await import(path.join(ROOT, 'build/headless.mjs') + '?d=' + Date.now());
+  const sys = new h.System({ log: () => {} });
+  const lines = [];
+  let exit = null;
+  sys.exi.ipl.onUart = (l) => { lines.push(l); const m = /^EXIT (-?\d+)/.exec(l); if (m) exit = +m[1]; };
+  const d = new h.disc.BytesDisc(img);
+  const info = await h.disc.readDiscInfo(d);
+  await h.disc.bootDisc(sys, d, info);
+  if (process.env.JIT) h.setupJit(sys, true);
+  for (let i = 0; i < 200 && exit === null && !sys.cpu.halted; i++) sys.run(2_000_000);
+  const ok = exit === 0 && info.title === 'Indigo Test Disc' && info.banner && info.banner.name === 'Indigo Test Disc';
+  report('disc', ok, `title "${info.title}", banner "${info.banner?.name}"`);
+  if (!ok || process.env.VERBOSE) for (const l of lines) console.log('   > ' + l);
+}
+
 console.log(failed ? `\n${failed} test(s) failed` : '\nall tests passed');
 process.exit(failed ? 1 : 0);

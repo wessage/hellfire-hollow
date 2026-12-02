@@ -146,6 +146,40 @@ export class System implements CpuHost {
     this.run(maxCycles, true);
   }
 
+  // ------------------------------------------------------------------ save states
+
+  /** Capture the whole machine. RAM and ARAM are copied; everything else is plain data. */
+  saveState(): { version: number; ram: Uint8Array; aram: Uint8Array; state: any } {
+    const { aram, ...dsp } = this.dsp.save();
+    return {
+      version: 1,
+      ram: this.mem.u8.slice(0),
+      aram: (aram as Uint8Array).slice(0),
+      state: {
+        cpu: this.cpu.s.save(), timers: this.cpu.saveTimers(), sched: this.sched.save(),
+        pi: this.pi.save(), vi: this.vi.save(), si: this.si.save(), exi: this.exi.save(), dsp, ai: this.ai.save(),
+        di: this.di.save(), gp: this.gp.save(), mi: Array.from(this.miRegs),
+      },
+    };
+  }
+
+  loadState(st: { version: number; ram: Uint8Array; aram: Uint8Array; state: any }): void {
+    const o = st.state;
+    this.mem.u8.set(st.ram.subarray(0, this.mem.u8.length));
+    this.cpu.s.load(o.cpu);
+    this.cpu.loadTimers(o.timers);
+    this.mem.updateBATs(this.cpu.s.sp);
+    this.cpu.setMSR(this.cpu.s.msr);
+    this.pi.load(o.pi); this.si.load(o.si); this.exi.load(o.exi);
+    this.dsp.load({ ...o.dsp, aram: st.aram }); this.ai.load(o.ai); this.di.load(o.di); this.gp.load(o.gp);
+    this.miRegs.set(o.mi);
+    this.vi.load(o.vi);
+    this.sched.restore(o.sched);
+    this.cpu.clearIdleCache();
+    if (this.codeInvalidator) this.codeInvalidator.all();
+    this.blocker = null;
+  }
+
   // ------------------------------------------------------------------ MMIO
 
   private makeBus(): MmioBus {

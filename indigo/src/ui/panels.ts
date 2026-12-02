@@ -75,7 +75,7 @@ export class LibraryPanel implements Panel {
       if (!e) return `<button class="card add${i === this.sel ? ' sel' : ''}" data-i="${i}">${plusIcon()}<span class="t">Open a game file</span><span class="m">.iso · .gcm · .dol · .elf</span></button>`;
       const art = e.banner ?? coverArt(e.name);
       const sub = e.kind === 'disc' && !this.app.files.has(e.id) ? 'Open the file again to play' : (e.maker || (e.kind === 'demo' ? 'Built in' : 'Homebrew'));
-      return `<button class="card${i === this.sel ? ' sel' : ''}" data-i="${i}"><img class="art" src="${art}" alt=""><span class="tag">${kindLabel(e)}</span><span class="meta"><span class="t">${esc(e.name)}</span><span class="m">${esc(sub)}</span></span></button>`;
+      return `<button class="card${i === this.sel ? ' sel' : ''}" data-i="${i}"><img class="art${e.kind === 'disc' && e.banner ? ' pix' : ''}" src="${art}" alt=""><span class="tag">${kindLabel(e)}</span><span class="meta"><span class="t">${esc(e.name)}</span><span class="m">${esc(sub)}</span></span></button>`;
     }).join('');
     $('panel').innerHTML = head(discIcon(40), 'Start Game', 'Pick a game to put in the drive. The demos are built in; add your own GameCube games and homebrew from your computer.') +
       `<div class="body">${detail}<div class="shelf" id="shelf">${cards}</div><p class="note">Indigo runs homebrew and some commercial software. Many retail games do not run yet. Use games you own; Indigo does not include or download any.</p></div>`;
@@ -367,7 +367,8 @@ export class CardsPanel implements Panel {
   constructor(private app: App) { }
 
   hints(): string {
-    return this.file >= 0 ? hint('x', 'Delete') + hint('y', 'Export') + hint('b', 'Back') : hint('a', 'Card options') + hint('b', 'Back');
+    if (this.file >= 0) return hint('x', 'Delete') + hint('y', 'Export') + hint('b', 'Back');
+    return hint('a', this.cards[this.slot] ? 'Download card' : 'Insert card') + hint('b', 'Back');
   }
 
   async load(): Promise<void> {

@@ -19,9 +19,27 @@ export class Scheduler {
 
   get now(): number { return this.ts.t; }
 
+  private registry = new Map<string, SchedEvent>();
+
   /** Create a reusable event object. */
   event(name: string, fn: (late: number) => void): SchedEvent {
-    return new SchedEvent(name, fn);
+    const ev = new SchedEvent(name, fn);
+    this.registry.set(name, ev);
+    return ev;
+  }
+
+  /** Pending events as (name, cycles from now), for save states. */
+  save(): [string, number][] {
+    return this.q.filter(e => this.registry.get(e.name) === e).map(e => [e.name, e.time - this.ts.t]);
+  }
+
+  restore(list: [string, number][]): void {
+    this.clear();
+    for (const [name, delta] of list) {
+      const ev = this.registry.get(name);
+      if (ev) this.schedule(ev, delta);
+    }
+    this.updateDown();
   }
 
   /** Schedule (or reschedule) an event `delay` cycles from now. */

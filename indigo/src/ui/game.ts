@@ -10,6 +10,7 @@ import { PAD } from '../emu/hw/si';
 import { createRenderer } from '../emu/gx/renderer';
 import { MemoryCardDevice } from '../emu/hw/memcard';
 import { setupJit } from '../emu/cpu/jit';
+import { saveStateTo, loadStateFrom, stateInfo } from './savestate';
 
 interface PauseItem { label: string; sub?: string; fn: () => void; }
 
@@ -147,9 +148,51 @@ export class GameScreen {
 
   // ------------------------------------------------------------------ pause menu
 
+  private stateLabel = 'Nothing saved yet';
+  private stateKey(): string { return 'state:' + (this.entry?.id ?? 'none'); }
+
+  private async refreshStateLabel(): Promise<void> {
+    const info = await stateInfo(this.stateKey());
+    this.stateLabel = info ? 'Saved ' + new Date(info.when).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'Nothing saved yet';
+    if (this.paused) this.renderPause();
+  }
+
+  private async saveState(): Promise<void> {
+    if (!this.session) return;
+    this.app.busy('Saving…');
+    try {
+      const thumb = this.app.display.snapshot(240);
+      const bytes = await saveStateTo(this.stateKey(), this.session.sys, thumb);
+      this.app.busy(null);
+      this.app.toast(`State saved (${(bytes / 1048576).toFixed(1)} MB)`);
+      await this.refreshStateLabel();
+      this.resume();
+    } catch (e) {
+      this.app.busy(null);
+      this.app.message('Could not save', 'The browser refused to store the save state. ' + ((e as Error).message ?? ''));
+    }
+  }
+
+  private async loadState(): Promise<void> {
+    if (!this.session) return;
+    this.app.busy('Loading…');
+    try {
+      const ok = await loadStateFrom(this.stateKey(), this.session.sys);
+      this.app.busy(null);
+      if (!ok) { this.app.toast('No saved state for this game yet'); return; }
+      this.app.toast('State loaded');
+      this.resume();
+    } catch (e) {
+      this.app.busy(null);
+      this.app.message('Could not load', 'The saved state could not be read. ' + ((e as Error).message ?? ''));
+    }
+  }
+
   private items(): PauseItem[] {
     return [
       { label: 'Continue', fn: () => this.resume() },
+      { label: 'Save state', sub: 'Keep this exact moment', fn: () => this.saveState() },
+      { label: 'Load state', sub: this.stateLabel, fn: () => this.loadState() },
       { label: 'Reset', sub: 'Start the game again', fn: () => this.reset() },
       { label: 'Controls', sub: 'Keys and controller', fn: () => this.showControls() },
       { label: this.app.settings.showFps ? 'Hide speed meter' : 'Show speed meter', fn: () => { this.app.settings.showFps = !this.app.settings.showFps; this.app.saveSettings(); this.renderPause(); } },
@@ -166,6 +209,7 @@ export class GameScreen {
     this.app.synth.open();
     this.renderPause();
     $('pause').hidden = false;
+    this.refreshStateLabel();
   }
 
   private renderPause(): void {

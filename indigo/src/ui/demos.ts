@@ -18,5 +18,6 @@ export const BUILTIN_DEMOS: LibraryEntry[] = DEMOS.map((d, i) => ({
   added: i,
   lastPlayed: 0,
   description: d.desc,
+  banner: d.art || undefined,
   get bytes() { return b64(d.data); },
 } as LibraryEntry));

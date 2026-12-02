@@ -43,3 +43,4 @@ export function runProgram(bytes: Uint8Array, opts: { maxCycles?: number; setup?
 export { System };
 export * as loader from './emu/boot/loader';
 export { setupJit };
+export * as disc from './emu/boot/disc';
