@@ -8,6 +8,7 @@ import { discIcon, cardIcon, clockIcon, optionsIcon, plusIcon, coverArt, control
 import { openDisc, readDiscInfo } from '../emu/boot/disc';
 import { parseExecutable } from '../emu/boot/loader';
 import { MemoryCardImage, SaveFile } from '../emu/hw/memcardfs';
+import { canSaveFiles, saveFile, isZip, unzip } from './files';
 
 const fmtSize = (n: number) => n >= 1e9 ? (n / 1e9).toFixed(2) + ' GB' : n >= 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
 
@@ -367,8 +368,9 @@ export class CardsPanel implements Panel {
   constructor(private app: App) { }
 
   hints(): string {
-    if (this.file >= 0) return hint('x', 'Delete') + hint('y', 'Export') + hint('b', 'Back');
-    return hint('a', this.cards[this.slot] ? 'Download card' : 'Insert card') + hint('b', 'Back');
+    const dl = canSaveFiles();
+    if (this.file >= 0) return hint('x', 'Delete') + (dl ? hint('y', 'Export') : '') + hint('b', 'Back');
+    return (this.cards[this.slot] ? (dl ? hint('a', 'Download card') : '') : hint('a', 'Insert card')) + hint('b', 'Back');
   }
 
   async load(): Promise<void> {
@@ -392,6 +394,7 @@ export class CardsPanel implements Panel {
     $('panel').innerHTML = head(cardIcon(40), 'Memory Card', 'Saves are kept in this browser.') + '<div class="body"></div>';
     await this.load();
     this.render();
+    this.app.refreshHints();
   }
   close(): void { }
 
@@ -415,7 +418,7 @@ export class CardsPanel implements Panel {
       : `<p class="note">${this.cards[this.slot] ? 'No saves on this card yet. Games you play save here.' : 'No card in this slot.'}</p>`;
     const c = this.cards[this.slot];
     const actions = c
-      ? `<button class="btn" data-a="import">Import save (.gci)</button><button class="btn" data-a="export">Download card</button><button class="btn" data-a="loadraw">Load card image</button><button class="btn" data-a="format">Format</button><button class="btn" data-a="eject">Remove card</button>`
+      ? `<button class="btn" data-a="import">Import save (.gci)</button>${canSaveFiles() ? '<button class="btn" data-a="export">Download card</button>' : ''}<button class="btn" data-a="loadraw">Load card image</button><button class="btn" data-a="format">Format</button><button class="btn" data-a="eject">Remove card</button>`
       : `<button class="btn" data-a="insert59">Insert 59-block card</button><button class="btn" data-a="insert251">Insert 251-block card</button><button class="btn" data-a="insert1019">Insert 1019-block card</button><button class="btn" data-a="loadraw">Load card image</button>`;
     $('panel').querySelector('.body')!.innerHTML = `<div class="slots">${slotHtml}</div><div class="files">${list}</div><div class="actions">${actions}</div>`;
     $('panel').querySelectorAll<HTMLCanvasElement>('canvas[data-icon]').forEach(cv => {
@@ -431,19 +434,27 @@ export class CardsPanel implements Panel {
     $('panel').querySelectorAll<HTMLElement>('[data-a]').forEach(el => el.addEventListener('click', () => this.action(el.dataset.a!)));
   }
 
-  private download(data: Uint8Array, name: string): void {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([data as BlobPart], { type: 'application/octet-stream' }));
-    a.download = name;
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  private async download(data: Uint8Array, name: string): Promise<void> {
+    const { outcome, filename } = await saveFile(data, name);
+    if (outcome === 'started') this.app.toast(`Downloading ${filename}`);
+    else if (outcome === 'saved') this.app.toast(`Saved ${filename}`);
+    else if (outcome === 'busy') this.app.toast('A save is already waiting for your answer');
+    else if (outcome === 'failed') this.app.message('Could not save the file', 'Try again in a moment.');
+    else if (outcome === 'host') this.app.message('Saving files isn\'t possible here', 'Open this page in a web browser or on a computer to download the card.');
+    else if (outcome === 'unavailable') this.app.toast('Downloads aren\'t available here');
+    if (this.app.mode === 'panel') { this.render(); this.app.refreshHints(); }
   }
 
-  private pick(): Promise<Uint8Array | null> {
+  /** Ask for a card image or save file; a .zip holding one is unpacked. */
+  private pick(prefer: RegExp): Promise<Uint8Array | null> {
     return new Promise((resolve) => {
       const inp = $('cardpick') as HTMLInputElement;
-      inp.onchange = async () => { const f = inp.files?.[0]; inp.value = ''; resolve(f ? new Uint8Array(await f.arrayBuffer()) : null); };
+      inp.onchange = async () => {
+        const f = inp.files?.[0]; inp.value = '';
+        if (!f) { resolve(null); return; }
+        const d = new Uint8Array(await f.arrayBuffer());
+        resolve(isZip(d) ? (await unzip(d, prefer)) ?? new Uint8Array(0) : d);
+      };
       inp.click();
     });
   }
@@ -464,17 +475,17 @@ export class CardsPanel implements Panel {
         ]);
         break;
       case 'eject':
-        this.app.message(`Remove the card from Slot ${name}?`, 'Its saves are deleted from this browser. Download the card first to keep them.', [
-          { label: 'Download first', fn: () => this.action('export') },
+        this.app.message(`Remove the card from Slot ${name}?`, canSaveFiles() ? 'Its saves are deleted from this browser. Download the card first to keep them.' : 'Its saves are deleted from this browser.', [
+          ...(canSaveFiles() ? [{ label: 'Download first', fn: () => { this.action('export'); } }] : []),
           { label: 'Remove', fn: async () => { this.cards[i] = null; await this.save(i); this.render(); } },
           { label: 'Cancel' },
         ]);
         break;
       case 'export':
-        if (c) this.download(c.data, `MemoryCard${name}.raw`);
+        if (c) await this.download(c.data, `MemoryCard${name}.raw`);
         break;
       case 'loadraw': {
-        const d = await this.pick();
+        const d = await this.pick(/\.(raw|gcp|mci)$/i);
         if (!d) break;
         if (![0x80000, 0x200000, 0x800000].includes(d.length)) { this.app.message('Not a card image', 'Card images are .raw files of 512 KB, 2 MB or 8 MB (Dolphin uses this format).'); break; }
         this.cards[i] = new MemoryCardImage(d);
@@ -483,7 +494,7 @@ export class CardsPanel implements Panel {
       }
       case 'import': {
         if (!c) break;
-        const d = await this.pick();
+        const d = await this.pick(/\.gci$/i);
         if (!d) break;
         try { c.importGci(d); await this.save(i); this.app.toast('Save imported'); } catch (e) { this.app.message('Could not import the save', (e as Error).message); }
         break;
@@ -498,7 +509,7 @@ export class CardsPanel implements Panel {
     if (this.file < 0) {
       if (e === 'left' || e === 'right') { const n = e === 'left' ? 0 : 1; if (n !== this.slot) { this.slot = n; this.app.synth.move(); this.render(); } return true; }
       if (e === 'down' && files.length) { this.file = 0; this.app.synth.move(); this.render(); this.app.refreshHints(); return true; }
-      if (e === 'ok') { this.action(this.cards[this.slot] ? 'export' : 'insert251'); return true; }
+      if (e === 'ok') { if (!this.cards[this.slot]) this.action('insert251'); else if (canSaveFiles()) this.action('export'); return true; }
       return e === 'up';
     }
     if (e === 'up') { this.file--; this.app.synth.move(); this.render(); this.app.refreshHints(); return true; }
@@ -512,7 +523,7 @@ export class CardsPanel implements Panel {
       ]);
       return true;
     }
-    if (e === 'y' && f && c) { this.download(c.exportGci(f), `${f.gameCode}${f.maker}-${f.name.replace(/[^\w.-]+/g, '_')}.gci`); return true; }
+    if (e === 'y' && f && c && canSaveFiles()) { this.download(c.exportGci(f), `${f.gameCode}${f.maker}-${f.name.replace(/[^\w.-]+/g, '_')}.gci`); return true; }
     return e === 'left' || e === 'right' || e === 'ok';
   }
 }
